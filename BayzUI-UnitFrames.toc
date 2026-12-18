@@ -1,0 +1,68 @@
+## Interface: 16001
+## Title: BayzUI - Unit Frames
+## Title-enUS: BayzUI - Unit Frames
+## Title-koKR: BayzUI - Unit Frames
+## Title-deDE: BayzUI - Unit Frames
+## Title-frFR: BayzUI - Unit Frames
+## Title-esES: BayzUI - Unit Frames
+## Title-esMX: BayzUI - Unit Frames
+## Title-ruRU: BayzUI - Unit Frames
+## Title-zhCN: BayzUI - Unit Frames
+## Title-zhTW: BayzUI - Unit Frames
+## Notes: Clean player, target, target of target, focus, pet, party and raid frames. (/bzuf)
+## Notes-enUS: Clean player, target, target of target, focus, pet, party and raid frames. (/bzuf)
+## Notes-koKR: 내 캐릭터·대상·대상의 대상·주시 대상·소환수·파티·공격대 체력바를 깔끔하게 바꿉니다. (/bzuf, /유닛프레임)
+## Notes-deDE: Schlichte Fenster für Spieler, Ziel, Ziel des Ziels, Fokus, Begleiter, Gruppe und Schlachtzug. (/bzuf)
+## Notes-frFR: Cadres sobres pour le joueur, la cible, sa cible, le focus, le familier, le groupe et le raid. (/bzuf)
+## Notes-esES: Marcos sencillos de jugador, objetivo, objetivo del objetivo, foco, mascota, grupo y banda. (/bzuf)
+## Notes-esMX: Marcos sencillos de jugador, objetivo, objetivo del objetivo, foco, mascota, grupo y banda. (/bzuf)
+## Notes-ruRU: Простые рамки игрока, цели, цели цели, фокуса, питомца, группы и рейда. (/bzuf)
+## Notes-zhCN: 简洁的玩家、目标、目标的目标、焦点、宠物、队伍与团队框体。(/bzuf)
+## Notes-zhTW: 簡潔的玩家、目標、目標的目標、專注目標、寵物、隊伍與團隊框架。(/bzuf)
+## X-License: GPL-3.0
+## X-Website: https://github.com/BayzUI/BayzUI-UnitFrames
+## X-Donate: https://buymeacoffee.com/qqhrqqhr2
+## Author: BayzUI
+## Version: 1.0.0
+## Category: BayzUI
+## IconTexture: Interface\AddOns\BayzUI-UnitFrames\Media\Icon
+## AddonCompartmentFunc: BayzUI_UnitFrames_OnAddonCompartmentClick
+## X-Curse-Project-ID: 1785731
+## SavedVariables: BayzUI_UnitFramesDB, BayzUI_SharedData, BayzUI_ShareStore_UnitFrames
+
+Libs\BayzUIGamePad\GamePad.lua
+Libs\BayzUISkin\Skin.lua
+Libs\BayzUIShare\Share.lua
+Libs\BayzUISettings\Settings.lua
+Next\Core.lua
+Next\BarArt.lua
+Next\Text.lua
+Next\Languages.lua
+Next\Game.lua
+Next\GameCombat.lua
+Next\GameCast.lua
+Next\GameAuras.lua
+Next\GameGroup.lua
+Next\GameInspect.lua
+Next\GamePlates.lua
+Next\GameNative.lua
+Next\GameBridge.lua
+Next\Skeleton.lua
+Next\View.lua
+Next\Paint.lua
+Next\Effects.lua
+Next\Auras.lua
+Next\Cast.lua
+Next\Resources.lua
+Next\Roles.lua
+Next\Readiness.lua
+Next\Plates.lua
+Next\PlateLooks.lua
+Next\PlateQuests.lua
+Next\Native.lua
+Next\Widgets.lua
+Next\Arrange.lua
+Next\ReadinessWindow.lua
+Next\Options.lua
+Next\Bridge.lua
+Next\Commands.lua
