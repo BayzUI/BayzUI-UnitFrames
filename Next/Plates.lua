@@ -123,6 +123,30 @@ local function releaseAll(map, kind)
     end
 end
 
+local function stillValid(token, w)
+    return w.plate ~= nil and GamePlates.PlateOf(token) == w.plate and Game.Exists(token) ~= false
+end
+
+local function sweepStale()
+    local n = 0
+    for token, w in pairs(enemies) do
+        if not stillValid(token, w) then
+            n = n + 1
+            releasing[n] = token
+        end
+    end
+    for token, w in pairs(friends) do
+        if not stillValid(token, w) then
+            n = n + 1
+            releasing[n] = token
+        end
+    end
+    for i = 1, n do
+        release(releasing[i])
+        releasing[i] = nil
+    end
+end
+
 local function say()
     Core.Print(Text.Get("platesBlocked"))
 end
@@ -177,11 +201,15 @@ runLooks = function()
         lookAt[token], lookSerial[token], lookSecond[token] = nil, nil, nil
         local w = enemies[token] or friends[token]
         if w and wanted and w.serial == wanted and w.plate then
-            local seen = GamePlates.Look(w.plate, w.frame, alphaOf)
-            if seen == "stuck" or (seen == "shown" and second) then
-                spoiled(w)
-            elseif seen == "shown" then
-                if GamePlates.Fade(w.plate, w.frame, alphaOf) then lookLater(w, true) else spoiled(w) end
+            if not stillValid(token, w) then
+                release(token)
+            else
+                local seen = GamePlates.Look(w.plate, w.frame, alphaOf)
+                if seen == "stuck" or (seen == "shown" and second) then
+                    spoiled(w)
+                elseif seen == "shown" then
+                    if GamePlates.Fade(w.plate, w.frame, alphaOf) then lookLater(w, true) else spoiled(w) end
+                end
             end
         end
     end
@@ -214,7 +242,9 @@ local function tend()
         local token = turn[turnAt]
         local w = enemies[token] or friends[token]
         if w and w.plate then
-            if GamePlates.Tend(w.plate, w.frame, alphaOf) then
+            if not stillValid(token, w) then
+                release(token)
+            elseif GamePlates.Tend(w.plate, w.frame, alphaOf) then
                 lookLater(w)
             elseif not lookAt[token] and GamePlates.Look(w.plate, w.frame, alphaOf) ~= "gone" then
                 refade(w)
@@ -310,7 +340,10 @@ take = function(token, second)
     release(token)
     if blocked or not started then return end
     local plate = GamePlates.PlateOf(token)
-    if not plate then return end
+    if not plate then
+        if not second and attached > 0 then sweepStale() end
+        return
+    end
     if second then
 
         local now = cameFor[plate]
@@ -548,6 +581,12 @@ local function onRemoved(_, token)
     Core.Next("Plates.recheck", runRechecks)
 end
 
+local function onForbidden(_, token)
+    token = plainText(token)
+    if token then release(token) end
+    if attached > 0 then sweepStale() end
+end
+
 local function onTarget()
     local have = haveTarget()
     local plate = have and GamePlates.PlateOf("target") or nil
@@ -598,6 +637,7 @@ end
 
 local function onWorld()
     if inDungeon() then releaseAll(friends, "pet") end
+    sweepStale()
     applySettings()
     Core.After(1, "Plates.prewarm", prewarm)
 end
@@ -684,6 +724,8 @@ function Plates.Start()
     hadTarget = haveTarget()
     Core.On("NAME_PLATE_UNIT_ADDED", onAdded)
     Core.On("NAME_PLATE_UNIT_REMOVED", onRemoved)
+    Core.On("FORBIDDEN_NAME_PLATE_UNIT_ADDED", onForbidden)
+    Core.On("FORBIDDEN_NAME_PLATE_UNIT_REMOVED", onForbidden)
     Core.On("PLAYER_TARGET_CHANGED", onTarget)
     Core.On("RAID_TARGET_UPDATE", onRaidMarks)
     Core.OnUnit("player", "UNIT_THREAT_SITUATION_UPDATE", onThreat)

@@ -1245,23 +1245,41 @@ local function isPlainBool(v)
     return nil
 end
 
+local function inCombat()
+    if Core and Core.InCombat then
+        if Core.InCombat() == true then return true end
+    else
+        local lock = rawget(_G, "InCombatLockdown")
+        if type(lock) == "function" and lock() then return true end
+    end
+    if Game and Game.InCombat and Game.InCombat("player") == true then return true end
+    return false
+end
+
 function Paint.MeasureUnitRange(unit)
     if not unit then return nil end
-    local checkInteract = rawget(_G, "CheckInteractDistance")
-    if type(checkInteract) == "function" then
-        local ok3, near10 = pcall(checkInteract, unit, 3)
-        if ok3 and isPlainBool(near10) == true then return "0-10y", 0.45, 0.95, 0.55 end
-        local ok1, near28 = pcall(checkInteract, unit, 1)
-        if ok1 and isPlainBool(near28) == true then return "10-28y", 0.95, 0.88, 0.45 end
+    local fighting = inCombat()
+    if not fighting then
+        local checkInteract = rawget(_G, "CheckInteractDistance")
+        if type(checkInteract) == "function" then
+            local ok3, near10 = pcall(checkInteract, unit, 3)
+            if ok3 and isPlainBool(near10) == true then return "0-10y", 0.45, 0.95, 0.55 end
+            local ok1, near28 = pcall(checkInteract, unit, 1)
+            if ok1 and isPlainBool(near28) == true then return "10-28y", 0.95, 0.88, 0.45 end
+        end
     end
     local unitInRange = rawget(_G, "UnitInRange")
     if type(unitInRange) == "function" then
         local okR, inRange, checked = pcall(unitInRange, unit)
         if okR and isPlainBool(checked) == true then
-            if isPlainBool(inRange) == true then return "28-40y", 0.98, 0.72, 0.35 end
+            if isPlainBool(inRange) == true then
+                if fighting then return "0-40y", 0.95, 0.88, 0.45 end
+                return "28-40y", 0.98, 0.72, 0.35
+            end
             return "40y+", 0.95, 0.38, 0.38
         end
     end
+    if fighting then return nil end
     return "28y+", 0.75, 0.80, 0.88
 end
 
