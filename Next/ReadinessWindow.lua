@@ -1,29 +1,294 @@
 local ADDON, ns = ...
 
 local Core, Text, Widgets = ns.Core, ns.Text, ns.Widgets
-local Game, GameGroup, Readiness = ns.Game, ns.GameGroup, ns.Readiness
+local Game, GameGroup, GameInspect, Readiness = ns.Game, ns.GameGroup, ns.GameInspect, ns.Readiness
+local type, pairs, ipairs, tonumber, tostring, pcall, rawget = type, pairs, ipairs, tonumber, tostring, pcall, rawget
 local CreateFrame, UIParent, GameTooltip = CreateFrame, UIParent, GameTooltip
 local max, min, floor, ceil = math.max, math.min, math.floor, math.ceil
-local concat = table.concat
+local concat, format = table.concat, string.format
 local GetTime = GetTime
 
 local ReadinessWindow = Core.Module("ReadinessWindow", {})
 
 Text.Add({
-    koKR = { readyLoading = "불러오는 중…" },
-    enUS = { readyLoading = "Loading…" },
-    deDE = { readyLoading = "Lädt…" },
-    frFR = { readyLoading = "Chargement…" },
-    esES = { readyLoading = "Cargando…" },
-    ruRU = { readyLoading = "Загрузка…" },
-    zhCN = { readyLoading = "加载中…" },
-    zhTW = { readyLoading = "載入中…" },
+    koKR = {
+        readyLoading = "불러오는 중…",
+        prePullBtn = "출격 체크",
+        prePullTitle = "내 출격 체크",
+        prePullAllGood = "모든 출격 준비 완료!",
+        prePullNeedCheck = "%d개 항목 확인 필요",
+        prePullDurability = "내구도",
+        prePullBags = "가방 빈칸",
+        prePullFood = "음식",
+        prePullFlask = "영약·비약",
+        prePullOil = "무기 강화",
+        prePullEnchants = "마법부여",
+        prePullClassBuffs = "직업 버프",
+        prePullRepair = "%d%% (수리 필요)",
+        prePullBagLow = "%d칸 (< 6)",
+        prePullBagOk = "%d칸",
+        prePullActive = "적용 중",
+        prePullInBag = "가방 %d개",
+        prePullAltStock = "창고/부캐에 %d개 보유",
+        prePullMissing = "미보유",
+        prePullUse = "사용",
+        prePullCombat = "전투 중",
+        prePullCombatUnknown = "전투 중 확인 불가",
+        prePullTipBtn = "개인 출격 준비(내구도·가방·소모품·마법부여·버프)를 점검합니다.",
+        prePullAllEnch = "완료 (%d/%d)",
+        prePullMissEnch = "누락 %d곳",
+        prePullBuffOk = "준비됨 (공대 %d/5)",
+        prePullBuffMiss = "누락: %s",
+        prePullCartBtn = "부족한 소모품 경매장 장바구니 담기 (%d)",
+        prePullCartNone = "부족한 소모품이 없습니다",
+        prePullCartAdded = "경매장 장바구니에 %d개 담았습니다.",
+        prePullCartNoBags = "BayzUI-Bags 애드온이 필요합니다.",
+        prePullRefresh = "새로고침",
+    },
+    enUS = {
+        readyLoading = "Loading…",
+        prePullBtn = "Pre-Pull",
+        prePullTitle = "Pre-Pull Autopilot",
+        prePullAllGood = "All pre-pull checks passed!",
+        prePullNeedCheck = "%d item(s) need attention",
+        prePullDurability = "Durability",
+        prePullBags = "Bag Space",
+        prePullFood = "Food",
+        prePullFlask = "Flask / Elixir",
+        prePullOil = "Weapon Oil",
+        prePullEnchants = "Enchants",
+        prePullClassBuffs = "Class Buffs",
+        prePullRepair = "%d%% (Repair)",
+        prePullBagLow = "%d free (< 6)",
+        prePullBagOk = "%d free",
+        prePullActive = "Active",
+        prePullInBag = "%d in bags",
+        prePullAltStock = "%d in bank/alts",
+        prePullMissing = "Missing",
+        prePullUse = "Use",
+        prePullCombat = "Combat",
+        prePullCombatUnknown = "Unknown (combat)",
+        prePullTipBtn = "Check your own durability, bags, consumables, enchants, and buffs.",
+        prePullAllEnch = "OK (%d/%d)",
+        prePullMissEnch = "%d missing",
+        prePullBuffOk = "Ready (Raid %d/5)",
+        prePullBuffMiss = "Missing: %s",
+        prePullCartBtn = "Add Missing Consumables to AH Cart (%d)",
+        prePullCartNone = "No missing consumables",
+        prePullCartAdded = "Added %d item(s) to AH cart.",
+        prePullCartNoBags = "Requires BayzUI-Bags addon.",
+        prePullRefresh = "Refresh",
+    },
+    deDE = {
+        readyLoading = "Lädt…",
+        prePullBtn = "Pre-Pull",
+        prePullTitle = "Pre-Pull-Check",
+        prePullAllGood = "Alles bereit!",
+        prePullNeedCheck = "%d Punkt(e) prüfen",
+        prePullDurability = "Haltbarkeit",
+        prePullBags = "Taschenplatz",
+        prePullFood = "Essen",
+        prePullFlask = "Fläschchen",
+        prePullOil = "Waffenöl",
+        prePullEnchants = "Verzauberung",
+        prePullClassBuffs = "Klassenbuffs",
+        prePullRepair = "%d%% (Rep.)",
+        prePullBagLow = "%d frei (< 6)",
+        prePullBagOk = "%d frei",
+        prePullActive = "Aktiv",
+        prePullInBag = "%d i. Tasche",
+        prePullAltStock = "%d in Bank/Twinks",
+        prePullMissing = "Fehlt",
+        prePullUse = "Nutzen",
+        prePullCombat = "Kampf",
+        prePullCombatUnknown = "Im Kampf unbekannt",
+        prePullTipBtn = "Prüft Haltbarkeit, Taschen, Verbrauchsgüter, Verzauberungen und Buffs.",
+        prePullAllEnch = "OK (%d/%d)",
+        prePullMissEnch = "%d fehlen",
+        prePullBuffOk = "Bereit (Raid %d/5)",
+        prePullBuffMiss = "Fehlt: %s",
+        prePullCartBtn = "Fehlende Verbrauchsgüter in AH-Warenkorb (%d)",
+        prePullCartNone = "Keine fehlenden Verbrauchsgüter",
+        prePullCartAdded = "%d Gegenstand/Gegenstände im Warenkorb.",
+        prePullCartNoBags = "BayzUI-Bags erforderlich.",
+        prePullRefresh = "Aktual.",
+    },
+    frFR = {
+        readyLoading = "Chargement…",
+        prePullBtn = "Pré-pull",
+        prePullTitle = "Contrôle pré-pull",
+        prePullAllGood = "Tout est prêt !",
+        prePullNeedCheck = "%d point(s) à vérifier",
+        prePullDurability = "Durabilité",
+        prePullBags = "Sacs libres",
+        prePullFood = "Nourriture",
+        prePullFlask = "Flacon / Élixir",
+        prePullOil = "Huile d'arme",
+        prePullEnchants = "Enchantements",
+        prePullClassBuffs = "Buffs classe",
+        prePullRepair = "%d%% (Répar.)",
+        prePullBagLow = "%d libre (< 6)",
+        prePullBagOk = "%d libres",
+        prePullActive = "Actif",
+        prePullInBag = "%d en sac",
+        prePullAltStock = "%d en banque/rerolls",
+        prePullMissing = "Manquant",
+        prePullUse = "Util.",
+        prePullCombat = "Combat",
+        prePullCombatUnknown = "Inconnu (combat)",
+        prePullTipBtn = "Vérifie durabilité, sacs, consommables, enchantements et buffs.",
+        prePullAllEnch = "OK (%d/%d)",
+        prePullMissEnch = "%d manq.",
+        prePullBuffOk = "Prêt (Raid %d/5)",
+        prePullBuffMiss = "Manque : %s",
+        prePullCartBtn = "Ajouter consommables au panier HV (%d)",
+        prePullCartNone = "Aucun consommable manquant",
+        prePullCartAdded = "%d objet(s) ajouté(s) au panier HV.",
+        prePullCartNoBags = "BayzUI-Bags requis.",
+        prePullRefresh = "Actual.",
+    },
+    esES = {
+        readyLoading = "Cargando…",
+        prePullBtn = "Pre-pull",
+        prePullTitle = "Lista pre-pull",
+        prePullAllGood = "¡Todo listo!",
+        prePullNeedCheck = "%d punto(s) por revisar",
+        prePullDurability = "Durabilidad",
+        prePullBags = "Espacio bolsas",
+        prePullFood = "Comida",
+        prePullFlask = "Frasco / Elixir",
+        prePullOil = "Aceite arma",
+        prePullEnchants = "Encantamientos",
+        prePullClassBuffs = "Beneficios",
+        prePullRepair = "%d%% (Reparar)",
+        prePullBagLow = "%d lib. (< 6)",
+        prePullBagOk = "%d libres",
+        prePullActive = "Activo",
+        prePullInBag = "%d en bolsa",
+        prePullAltStock = "%d en banco/alts",
+        prePullMissing = "Falta",
+        prePullUse = "Usar",
+        prePullCombat = "Combate",
+        prePullCombatUnknown = "Desconocido (combate)",
+        prePullTipBtn = "Comprueba durabilidad, bolsas, consumibles, encantamientos y beneficios.",
+        prePullAllEnch = "OK (%d/%d)",
+        prePullMissEnch = "Faltan %d",
+        prePullBuffOk = "Listo (Banda %d/5)",
+        prePullBuffMiss = "Falta: %s",
+        prePullCartBtn = "Añadir consumibles faltantes al carrito (%d)",
+        prePullCartNone = "Sin consumibles faltantes",
+        prePullCartAdded = "Añadidos %d objeto(s) al carrito.",
+        prePullCartNoBags = "Requiere BayzUI-Bags.",
+        prePullRefresh = "Act.",
+    },
+    ruRU = {
+        readyLoading = "Загрузка…",
+        prePullBtn = "Чек-лист",
+        prePullTitle = "Предпулл проверка",
+        prePullAllGood = "Всё готово к пуллу!",
+        prePullNeedCheck = "Проверить: %d",
+        prePullDurability = "Прочность",
+        prePullBags = "Свободно в сумках",
+        prePullFood = "Еда",
+        prePullFlask = "Настой / Эликсир",
+        prePullOil = "Масло оружия",
+        prePullEnchants = "Чары",
+        prePullClassBuffs = "Баффы класса",
+        prePullRepair = "%d%% (Ремонт)",
+        prePullBagLow = "%d (< 6)",
+        prePullBagOk = "%d слот.",
+        prePullActive = "Активно",
+        prePullInBag = "%d в сумке",
+        prePullAltStock = "%d в банке/альтах",
+        prePullMissing = "Нет",
+        prePullUse = "Исп.",
+        prePullCombat = "В бою",
+        prePullCombatUnknown = "Неизвестно (в бою)",
+        prePullTipBtn = "Проверить прочность, сумки, расходники, чары и баффы.",
+        prePullAllEnch = "ОК (%d/%d)",
+        prePullMissEnch = "Нет: %d",
+        prePullBuffOk = "Готово (Рейд %d/5)",
+        prePullBuffMiss = "Нет: %s",
+        prePullCartBtn = "В корзину аукциона (%d)",
+        prePullCartNone = "Все расходники в наличии",
+        prePullCartAdded = "Добавлено в корзину: %d.",
+        prePullCartNoBags = "Нужен BayzUI-Bags.",
+        prePullRefresh = "Обнов.",
+    },
+    zhCN = {
+        readyLoading = "加载中…",
+        prePullBtn = "出击检查",
+        prePullTitle = "个人出击检查",
+        prePullAllGood = "全部就绪！",
+        prePullNeedCheck = "%d 项需确认",
+        prePullDurability = "耐久度",
+        prePullBags = "背包空位",
+        prePullFood = "食物",
+        prePullFlask = "合剂·药剂",
+        prePullOil = "武器附魔油",
+        prePullEnchants = "装备附魔",
+        prePullClassBuffs = "职业增益",
+        prePullRepair = "%d%%（需修理）",
+        prePullBagLow = "%d 格（< 6）",
+        prePullBagOk = "%d 格",
+        prePullActive = "已生效",
+        prePullInBag = "背包 %d 个",
+        prePullAltStock = "银行/小号有 %d 个",
+        prePullMissing = "缺少",
+        prePullUse = "使用",
+        prePullCombat = "战斗中",
+        prePullCombatUnknown = "战斗中无法确认",
+        prePullTipBtn = "检查个人耐久度、背包空位、消耗品、附魔和增益。",
+        prePullAllEnch = "齐全（%d/%d）",
+        prePullMissEnch = "缺 %d 处",
+        prePullBuffOk = "就绪（团队 %d/5）",
+        prePullBuffMiss = "缺少：%s",
+        prePullCartBtn = "将缺少的消耗品加入拍卖购物车（%d）",
+        prePullCartNone = "没有缺少的消耗品",
+        prePullCartAdded = "已将 %d 项加入拍卖购物车。",
+        prePullCartNoBags = "需要安装 BayzUI-Bags。",
+        prePullRefresh = "刷新",
+    },
+    zhTW = {
+        readyLoading = "載入中…",
+        prePullBtn = "出擊檢查",
+        prePullTitle = "個人出擊檢查",
+        prePullAllGood = "全部就緒！",
+        prePullNeedCheck = "%d 項需確認",
+        prePullDurability = "耐久度",
+        prePullBags = "背包空位",
+        prePullFood = "食物",
+        prePullFlask = "精煉·藥劑",
+        prePullOil = "武器強化油",
+        prePullEnchants = "裝備附魔",
+        prePullClassBuffs = "職業增益",
+        prePullRepair = "%d%%（需修理）",
+        prePullBagLow = "%d 格（< 6）",
+        prePullBagOk = "%d 格",
+        prePullActive = "已生效",
+        prePullInBag = "背包 %d 個",
+        prePullAltStock = "銀行/分身有 %d 個",
+        prePullMissing = "缺少",
+        prePullUse = "使用",
+        prePullCombat = "戰鬥中",
+        prePullCombatUnknown = "戰鬥中無法確認",
+        prePullTipBtn = "檢查個人耐久度、背包空位、消耗品、附魔和增益。",
+        prePullAllEnch = "齊全（%d/%d）",
+        prePullMissEnch = "缺 %d 處",
+        prePullBuffOk = "就緒（團隊 %d/5）",
+        prePullBuffMiss = "缺少：%s",
+        prePullCartBtn = "將缺少的消耗品加入拍賣購物車（%d）",
+        prePullCartNone = "沒有缺少的消耗品",
+        prePullCartAdded = "已將 %d 項加入拍賣購物車。",
+        prePullCartNoBags = "需要安裝 BayzUI-Bags。",
+        prePullRefresh = "重新整理",
+    },
 })
 
 local NAME = "BayzUIUF_RaidReadiness"
 local BLOCK_WIDTH, PER_BLOCK = 432, 20
 local ROW_HEIGHT, ROW_STEP = 18, 19
-local LEFT, CHIPS_Y, HEADS_Y, ROWS_Y = 10, -63, -93, -114
+local LEFT, CHIPS_Y, HEADS_Y, ROWS_Y = 10, -72, -102, -123
 local COLUMN_X = { 4, 150, 220, 290 }
 local COLUMN_W = { 142, 66, 66, 134 }
 local HEADS = { "readyMember", "readyFood", "readyFlask", "readyEnchant" }
@@ -44,7 +309,7 @@ local COLORS = {
 local TIP_MISSING, TIP_UNKNOWN = { 0.99, 0.59, 0.49 }, { 0.75, 0.78, 0.82 }
 local SLOTS = Readiness.SLOTS
 
-local window, header, emptyLabel
+local window, header, emptyLabel, prePullHeaderBtn
 local chips, chipText = {}, {}
 local heads, lines = {}, {}
 local lineOf = {}
@@ -53,6 +318,7 @@ local filter = "all"
 local filterWidth = 0
 local missing, unknown = {}, {}
 local button, floating
+local prePullPanel, lastAudit, refreshPrePull, syncSecureButtons, relabelPrePull
 
 local function paint(line, i, color)
     if line.color[i] ~= color then
@@ -254,6 +520,16 @@ local function newRow(index)
     return line
 end
 
+local function elixirCell(line, m, now)
+    local seconds, expiring = Readiness.TimeLeft(m.elixirEnd, now)
+    if seconds then
+        writeTime(line, 3, seconds, expiring and COLORS.expiring or COLORS.elixir)
+    else
+        local isKo = (Text and Text.Language and Text.Language() == "koKR") or (GetLocale and GetLocale() == "koKR")
+        write(line, 3, isKo and "비약" or "Elixir", COLORS.elixir)
+    end
+end
+
 local function draw(line, m, now)
     line.member = m
     nameCell(line, m)
@@ -261,13 +537,7 @@ local function draw(line, m, now)
     if m.flask == "yes" then
         buffCell(line, 3, m.flask, m.flaskEnd, now)
     elseif m.elixir == "yes" then
-        local seconds = Readiness.TimeLeft(m.elixirEnd, now)
-        if seconds then
-            writeTime(line, 3, seconds, COLORS.elixir)
-        else
-            local isKo = (Text and Text.Language and Text.Language() == "koKR") or (GetLocale and GetLocale() == "koKR")
-            write(line, 3, isKo and "비약" or "Elixir", COLORS.elixir)
-        end
+        elixirCell(line, m, now)
     else
         buffCell(line, 3, m.flask, m.flaskEnd, now)
     end
@@ -323,7 +593,11 @@ local function countdowns()
         local m = lines[i].member
         if m then
             if m.food == "yes" then buffCell(lines[i], 2, m.food, m.foodEnd, now) end
-            if m.flask == "yes" then buffCell(lines[i], 3, m.flask, m.flaskEnd, now) end
+            if m.flask == "yes" then
+                buffCell(lines[i], 3, m.flask, m.flaskEnd, now)
+            elseif m.elixir == "yes" then
+                elixirCell(lines[i], m, now)
+            end
         end
     end
 end
@@ -342,10 +616,11 @@ local function resize()
     local count = #Readiness.Rows()
     local blocks = ceil(count / PER_BLOCK)
     local width = max(filterWidth, blocks * BLOCK_WIDTH + 2 * LEFT)
-    local height = 124 + max(1, min(count, PER_BLOCK)) * ROW_STEP
+    local height = 133 + max(1, min(count, PER_BLOCK)) * ROW_STEP
     window:SetSize(width, height)
-    header.subtitle:SetWidth(width - 100)
-    if ns.GamePad and ns.GamePad.AttachResize and BayzUILook and BayzUILook.WindowSize then
+    header.subtitle:SetWidth(max(120, width - 186))
+    local look = rawget(_G, "BayzUILook")
+    if ns.GamePad and ns.GamePad.AttachResize and look and look.WindowSize then
         fitWindow()
         if Core.InCombat() and not window.bzWindowGrip then
             Core.AfterCombat("BayzUIUF.readiness.grip", fitWindow)
@@ -357,9 +632,11 @@ end
 
 local function relabel()
     if button then Core.Fit(button.label, Text.Get("readyTitle"), BUTTON_WIDTH - 42, nil, SMALLEST) end
+    if relabelPrePull then relabelPrePull() end
     if not window then return end
     header.title:SetText(Core.TITLE .. "  ·  " .. Text.Get("readyTitle"))
     header.subtitle:SetText(Text.Get("readyLegend"))
+    if prePullHeaderBtn then prePullHeaderBtn:SetLabel(Text.Get("prePullBtn")) end
     emptyLabel:SetText(Text.Get("readyFilterEmpty"))
     for h = 1, 2 do
         for i = 1, 4 do write(heads[h], i, Text.Get(HEADS[i]), PALETTE.accent) end
@@ -388,6 +665,9 @@ local function hint(owner)
         rows[1] = { "left", Text.Language() == "koKR" and "준비표 열기/닫기" or "Toggle readiness", "  (/bzuf ready)" }
     elseif owner == header then
         rows[1] = { "drag", "window" }
+    elseif owner == prePullHeaderBtn then
+        title = Text.Get("prePullTitle")
+        rows[1] = { "left", Text.Get("prePullTipBtn") }
     else
         for i, chip in ipairs(chips) do
             if owner == chip then
@@ -435,6 +715,9 @@ local function build()
     window:Hide()
     window:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     window:SetFrameStrata("DIALOG")
+    window:SetClampedToScreen(true)
+    local special = rawget(_G, "UISpecialFrames")
+    if type(special) == "table" then special[#special + 1] = NAME end
     if BayzUI_GamePad and BayzUI_GamePad.RegisterWindow then BayzUI_GamePad.RegisterWindow(window,{}) end
 
     window:EnableMouse(true)
@@ -447,6 +730,10 @@ local function build()
     if BayzUILook and BayzUILook.HideWidgetTip then header:HookScript("OnDragStart", BayzUILook.HideWidgetTip) end
     local close = Widgets.Close(header, ReadinessWindow.Close)
     close:SetPoint("TOPRIGHT", header, "TOPRIGHT", -12, -12)
+    prePullHeaderBtn = Widgets.Button(header, 88, 22, Text.Get("prePullBtn"))
+    prePullHeaderBtn:SetPoint("RIGHT", close, "LEFT", -6, 0)
+    prePullHeaderBtn:SetScript("OnClick", function() ReadinessWindow.TogglePrePull() end)
+    help(prePullHeaderBtn)
     local x = LEFT
     for i = 1, #CHIPS do
         local chip = Widgets.Button(window, CHIPS[i][3], CHIP_HEIGHT, "")
@@ -463,8 +750,8 @@ local function build()
     for h = 1, 2 do heads[h] = newLine(LEFT + (h - 1) * BLOCK_WIDTH, HEADS_Y) end
     heads[2].frame:Hide()
     relabel()
-    window:SetScript("OnShow", onShow)
-    window:SetScript("OnHide", onHide)
+    window:HookScript("OnShow", onShow)
+    window:HookScript("OnHide", onHide)
     Readiness.OnChange(onChange)
 end
 
@@ -546,6 +833,772 @@ function ReadinessWindow.Button()
     return button
 end
 
+-- Pre-Pull Autopilot
+local DURABILITY_SLOTS = { 1, 3, 5, 6, 7, 8, 9, 10, 16, 17, 18 }
+local CASTER_CLASSES = { MAGE = true, WARLOCK = true, PRIEST = true }
+local HEALER_CLASSES = { PRIEST = true, PALADIN = true, SHAMAN = true, DRUID = true }
+
+local CONSUMABLE_CATALOG = {
+    food = {
+        caster = { 13931, 21023, 13928, 20452 },
+        physical = { 20452, 13928, 21023, 13931, 18254 },
+    },
+    flask = {
+        caster = { 13512, 13454, 13511, 13510 },
+        healer = { 13511, 20007, 13512, 13510 },
+        physical = { 13452, 13510, 9206, 9187 },
+    },
+    oil = {
+        caster = { 20749, 20748, 20745 },
+        healer = { 20748, 20749 },
+        physical = { 18262, 12404, 12643 },
+    },
+}
+
+local SELF_BUFF_SPELLS = {
+    WARRIOR = { label = { "전투의 외침", "Battle Shout" }, ids = { [6673]=true, [5242]=true, [6192]=true, [11549]=true, [11550]=true, [11551]=true, [25289]=true } },
+    MAGE    = { label = { "신비한 지능", "Arcane Intellect" }, ids = Readiness.CLASS_BUFFS.int },
+    PRIEST  = { label = { "내면의 열정", "Inner Fire" }, ids = { [588]=true, [7128]=true, [602]=true, [1006]=true, [10951]=true, [10952]=true } },
+    WARLOCK = { label = { "악마의 갑옷", "Demon Armor" }, ids = { [687]=true, [696]=true, [706]=true, [1086]=true, [11733]=true, [11734]=true, [11735]=true } },
+    DRUID   = { label = { "야생의 징표", "Mark of the Wild" }, ids = Readiness.CLASS_BUFFS.motw },
+    SHAMAN  = { label = { "번개 보호막", "Lightning Shield" }, ids = { [324]=true, [325]=true, [905]=true, [945]=true, [8134]=true, [10431]=true, [10432]=true } },
+    HUNTER  = { label = { "매의 상", "Aspect of the Hawk" }, ids = { [13165]=true, [14318]=true, [14319]=true, [14320]=true, [14321]=true, [14322]=true, [25296]=true } },
+}
+
+local function ppSecret(v)
+    local fn = rawget(_G, "issecretvalue")
+    return type(fn) == "function" and fn(v) == true
+end
+
+local function ppNum(v)
+    if ppSecret(v) or type(v) ~= "number" or v ~= v then return nil end
+    return v
+end
+
+local function ppStr(v)
+    if ppSecret(v) or type(v) ~= "string" or v == "" then return nil end
+    return v
+end
+
+local function ppItemName(itemID)
+    local ci = rawget(_G, "C_Item")
+    if type(ci) == "table" and type(ci.GetItemNameByID) == "function" then
+        local ok, n = pcall(ci.GetItemNameByID, itemID)
+        local s = ok and ppStr(n) or nil
+        if s then return s end
+    end
+    local gii = rawget(_G, "GetItemInfo")
+    if type(gii) == "function" then
+        local ok, n = pcall(gii, itemID)
+        local s = ok and ppStr(n) or nil
+        if s then return s end
+    end
+    return "#" .. tostring(itemID)
+end
+
+local function ppBagItemCounts()
+    local counts = {}
+    local cc = rawget(_G, "C_Container")
+    local numSlotsFn = type(cc) == "table" and cc.GetContainerNumSlots or rawget(_G, "GetContainerNumSlots")
+    local itemInfoFn = type(cc) == "table" and cc.GetContainerItemInfo or nil
+    local itemIDFn = type(cc) == "table" and cc.GetContainerItemID or rawget(_G, "GetContainerItemID")
+    if type(numSlotsFn) == "function" then
+        for bag = 0, 4 do
+            local okS, slots = pcall(numSlotsFn, bag)
+            slots = okS and ppNum(slots) or 0
+            for slot = 1, slots do
+                local id, qty
+                if type(itemInfoFn) == "function" then
+                    local okI, info = pcall(itemInfoFn, bag, slot)
+                    if okI and type(info) == "table" and not ppSecret(info) then
+                        id = ppNum(info.itemID)
+                        qty = ppNum(info.stackCount) or 1
+                    end
+                elseif type(itemIDFn) == "function" then
+                    local okI, rawID = pcall(itemIDFn, bag, slot)
+                    id = okI and ppNum(rawID) or nil
+                    qty = 1
+                end
+                if id and id > 0 then
+                    counts[id] = (counts[id] or 0) + max(1, qty or 1)
+                end
+            end
+        end
+    end
+    return counts
+end
+
+local function ppBagCountFor(bagCounts, itemID)
+    local n = bagCounts[itemID]
+    if n and n > 0 then return n end
+    local ci = rawget(_G, "C_Item")
+    if type(ci) == "table" and type(ci.GetItemCount) == "function" then
+        local ok, c = pcall(ci.GetItemCount, itemID, false)
+        local num = ok and ppNum(c) or 0
+        if num > 0 then return num end
+    end
+    return 0
+end
+
+local function ppAltBankCount(itemID, localBagCount)
+    local bagsAPI = rawget(_G, "BayzUI_BagsAPI")
+    if type(bagsAPI) ~= "table" or type(bagsAPI.GetTotalItemCount) ~= "function" then
+        return 0, nil
+    end
+    local ok, r1, r2, r3, r4 = pcall(bagsAPI.GetTotalItemCount, itemID)
+    if not ok or ppSecret(r1) then return 0, nil end
+    if type(r1) == "table" then
+        local total = ppNum(r1.total) or 0
+        local bank = ppNum(r1.bank) or 0
+        local alts = ppNum(r1.alts) or ppNum(r1.other) or 0
+        local bags = ppNum(r1.bags)
+        local remote = (bank + alts > 0) and (bank + alts) or max(0, total - (bags or localBagCount or 0))
+        return remote, r1.holders
+    end
+    local total = ppNum(r1) or 0
+    local bags = ppNum(r2)
+    local bank = ppNum(r3) or 0
+    local alts = ppNum(r4) or 0
+    if bank + alts > 0 then
+        return bank + alts, nil
+    end
+    return max(0, total - (bags or localBagCount or 0)), nil
+end
+
+local function ppFreeBagSlots()
+    local bagsAPI = rawget(_G, "BayzUI_BagsAPI")
+    if type(bagsAPI) == "table" and type(bagsAPI.GetBagFreeSlots) == "function" then
+        local ok, free = pcall(bagsAPI.GetBagFreeSlots)
+        local n = ok and ppNum(free) or nil
+        if n ~= nil then return max(0, floor(n)) end
+    end
+    local cc = rawget(_G, "C_Container")
+    local freeFn = type(cc) == "table" and cc.GetContainerNumFreeSlots or rawget(_G, "GetContainerNumFreeSlots")
+    if type(freeFn) ~= "function" then return nil end
+    local total = 0
+    for bag = 0, 4 do
+        local ok, free, bagType = pcall(freeFn, bag)
+        local n = ok and ppNum(free) or nil
+        local bt = ok and ppNum(bagType) or 0
+        if n and (bt == 0 or bt == nil) then
+            total = total + max(0, floor(n))
+        end
+    end
+    return total
+end
+
+local function ppLowestDurability()
+    local fn = rawget(_G, "GetInventoryItemDurability")
+    if type(fn) ~= "function" then return 100, 0 end
+    local lowest, lowCount = 100, 0
+    for i = 1, #DURABILITY_SLOTS do
+        local ok, cur, mx = pcall(fn, DURABILITY_SLOTS[i])
+        cur = ok and ppNum(cur) or nil
+        mx = ok and ppNum(mx) or nil
+        if cur and mx and mx > 0 then
+            local pct = floor(cur / mx * 100 + 0.5)
+            if pct < lowest then lowest = pct end
+            if pct < 60 then lowCount = lowCount + 1 end
+        end
+    end
+    return lowest, lowCount
+end
+
+local function ppRecommendedEnchant(slotID)
+    local bg = rawget(_G, "BayzUI_BestGear")
+    if type(bg) ~= "table" or type(bg.GetRecommendedEnchant) ~= "function" then return nil end
+    local ok, rec = pcall(bg.GetRecommendedEnchant, slotID)
+    if not ok or ppSecret(rec) then return nil end
+    if type(rec) == "string" and rec ~= "" then return rec end
+    if type(rec) == "table" then
+        return ppStr(rec.name) or ppStr(rec.enchant) or ppStr(rec.label)
+    end
+    return nil
+end
+
+local function ppClassProfile()
+    local cls = Game and Game.Class and Game.Class("player") or nil
+    if cls and CASTER_CLASSES[cls] then return "caster", cls end
+    if cls and HEALER_CLASSES[cls] then return "healer", cls end
+    return "physical", cls
+end
+
+function ReadinessWindow.RunPrePullAudit()
+    local now = GetTime()
+    local inCombat = Core.InCombat()
+    local profile, cls = ppClassProfile()
+    local bagCounts = ppBagItemCounts()
+
+    -- 1. Durability
+    local lowestDur, lowDurCount = ppLowestDurability()
+    local durOk = lowestDur >= 60
+
+    -- 2. Bag Space
+    local freeSlots = ppFreeBagSlots()
+    local bagOk = (freeSlots == nil) or (freeSlots >= 6)
+
+    -- 3. Consumables (Food, Flask/Elixir, Weapon Oil)
+    local hasFood, hasFlask, hasElixir = nil, nil, nil
+    if not inCombat and GameInspect and GameInspect.Lasting then
+        local f, fl = GameInspect.Lasting("player", Readiness.FOOD, Readiness.FLASK, now)
+        hasFood, hasFlask = f == true, fl == true
+    end
+    local raidBuffCount = 0
+    local foundBuffs = nil
+    if not inCombat and GameInspect and GameInspect.InspectBuffGroups then
+        local groups = {
+            elixir = Readiness.ELIXIR,
+            fort = Readiness.CLASS_BUFFS.fort,
+            int = Readiness.CLASS_BUFFS.int,
+            motw = Readiness.CLASS_BUFFS.motw,
+            paladin = Readiness.CLASS_BUFFS.paladin,
+            spirit = Readiness.CLASS_BUFFS.spirit,
+        }
+        local selfSpec = cls and SELF_BUFF_SPELLS[cls]
+        if selfSpec and selfSpec.ids then groups.selfBuff = selfSpec.ids end
+        foundBuffs = GameInspect.InspectBuffGroups("player", groups, now)
+        if type(foundBuffs) == "table" then
+            hasElixir = foundBuffs.elixir ~= nil
+            for _, k in ipairs({ "fort", "int", "motw", "paladin", "spirit" }) do
+                if foundBuffs[k] ~= nil then raidBuffCount = raidBuffCount + 1 end
+            end
+        end
+    end
+    local hasWeaponOil = false
+    local oilSecret = false
+    local weFn = rawget(_G, "GetWeaponEnchantInfo")
+    if type(weFn) == "function" then
+        local ok, mh, _, _, _, oh = pcall(weFn)
+        if not ok then
+            oilSecret = true
+        elseif ppSecret(mh) or ppSecret(oh) then
+            oilSecret = true
+        elseif mh or oh then
+            hasWeaponOil = true
+        end
+    else
+        oilSecret = true
+    end
+
+    local missingConsumables = {}
+    local function auditConsumable(cat, active, unknown)
+        local list = (CONSUMABLE_CATALOG[cat][profile] or CONSUMABLE_CATALOG[cat].physical)
+        if active then
+            return { category = cat, ok = true, state = "active" }
+        end
+        if unknown then
+            return { category = cat, ok = true, neutral = true, state = "combat_unknown" }
+        end
+        for i = 1, #list do
+            local id = list[i]
+            local inBag = ppBagCountFor(bagCounts, id)
+            if inBag > 0 then
+                return {
+                    category = cat, ok = false, state = "in_bags",
+                    itemID = id, itemName = ppItemName(id), bagCount = inBag,
+                }
+            end
+        end
+        for i = 1, #list do
+            local id = list[i]
+            local remoteCount, holders = ppAltBankCount(id, 0)
+            if remoteCount > 0 then
+                return {
+                    category = cat, ok = false, state = "elsewhere",
+                    itemID = id, itemName = ppItemName(id), altCount = remoteCount, holders = holders,
+                }
+            end
+        end
+        local primaryID = list[1]
+        local primaryName = ppItemName(primaryID)
+        missingConsumables[#missingConsumables + 1] = {
+            itemID = primaryID, count = 1, name = primaryName, category = cat,
+        }
+        return {
+            category = cat, ok = false, state = "missing",
+            itemID = primaryID, itemName = primaryName, bagCount = 0, altCount = 0,
+        }
+    end
+
+    local foodUnknown = inCombat or hasFood == nil
+    local flaskUnknown = inCombat or (hasFlask == nil and hasElixir == nil)
+    local oilUnknown = oilSecret or (inCombat and not hasWeaponOil)
+    local foodAudit = auditConsumable("food", hasFood == true, foodUnknown)
+    local flaskAudit = auditConsumable("flask", hasFlask == true or hasElixir == true, flaskUnknown)
+    local oilAudit = auditConsumable("oil", hasWeaponOil == true, oilUnknown)
+
+    -- 4. Enchants (+ BayzUI_BestGear.GetRecommendedEnchant)
+    local enchWorn, enchDone = 0, 0
+    local missingEnchants = {}
+    if GameInspect and GameInspect.Slot then
+        for i = 1, #SLOTS do
+            local slotID, slotKey = SLOTS[i][1], SLOTS[i][2]
+            local st = GameInspect.Slot("player", slotID, true)
+            if st == "enchanted" then
+                enchWorn, enchDone = enchWorn + 1, enchDone + 1
+            elseif st == "bare" then
+                enchWorn = enchWorn + 1
+                missingEnchants[#missingEnchants + 1] = {
+                    slotID = slotID,
+                    slotKey = slotKey,
+                    slotName = Text.Get(slotKey),
+                    recommended = ppRecommendedEnchant(slotID),
+                }
+            end
+        end
+    end
+    local enchOk = (#missingEnchants == 0)
+
+    -- 5. Class Buffs (+ BayzUI_BuffDispel cooperation)
+    local missingBuffNames = {}
+    local isKo = (Text.Language and Text.Language() == "koKR")
+    local bd = rawget(_G, "BayzUI_BuffDispel")
+    if type(bd) == "table" and type(bd.GetMissingSelfBuffs) == "function" then
+        local ok, list = pcall(bd.GetMissingSelfBuffs)
+        if ok and type(list) == "table" then
+            for i = 1, #list do
+                local n = ppStr(list[i])
+                if n then missingBuffNames[#missingBuffNames + 1] = n end
+            end
+        end
+    end
+    if #missingBuffNames == 0 and not inCombat and type(foundBuffs) == "table" then
+        local selfSpec = cls and SELF_BUFF_SPELLS[cls]
+        if selfSpec and foundBuffs.selfBuff == nil then
+            missingBuffNames[#missingBuffNames + 1] = isKo and selfSpec.label[1] or selfSpec.label[2]
+        end
+    end
+    local buffOk = (#missingBuffNames == 0)
+
+    local issues = 0
+    if not durOk then issues = issues + 1 end
+    if not bagOk then issues = issues + 1 end
+    if not foodAudit.ok then issues = issues + 1 end
+    if not flaskAudit.ok then issues = issues + 1 end
+    if not oilAudit.ok then issues = issues + 1 end
+    if not enchOk then issues = issues + 1 end
+    if not buffOk then issues = issues + 1 end
+
+    return {
+        inCombat = inCombat,
+        issues = issues,
+        durability = { ok = durOk, lowest = lowestDur, lowCount = lowDurCount },
+        bags = { ok = bagOk, free = freeSlots },
+        food = foodAudit,
+        flask = flaskAudit,
+        oil = oilAudit,
+        enchants = { ok = enchOk, done = enchDone, worn = enchWorn, missing = missingEnchants },
+        classBuffs = { ok = buffOk, raidCount = raidBuffCount, missing = missingBuffNames },
+        missingConsumables = missingConsumables,
+    }
+end
+
+local secureUseButtons = {}
+local PREPULL_NAME = "BayzUIUF_PrePullPanel"
+
+local function acquireSecureUseButton(index)
+    if secureUseButtons[index] then return secureUseButtons[index] end
+    if Core.InCombat() then return nil end
+    local btn = CreateFrame("Button", "BayzUIUF_PrePullUse" .. index, UIParent, "SecureActionButtonTemplate")
+    btn:Hide()
+    btn:SetSize(48, 20)
+    btn:SetFrameStrata("DIALOG")
+    if btn.RegisterForClicks then btn:RegisterForClicks("LeftButtonUp") end
+    local bg = btn:CreateTexture(nil, "BACKGROUND")
+    bg:SetAllPoints(btn)
+    bg:SetColorTexture(0.11, 0.25, 0.19, 0.96)
+    local hl = btn:CreateTexture(nil, "HIGHLIGHT")
+    hl:SetAllPoints(btn)
+    hl:SetColorTexture(1, 1, 1, 0.16)
+    btn.label = Widgets.Label(btn, Text.Get("prePullUse"), "body")
+    btn.label:SetPoint("CENTER", btn, "CENTER", 0, 0)
+    btn.label:SetJustifyH("CENTER")
+    btn.label:SetTextColor(1, 1, 1)
+    secureUseButtons[index] = btn
+    return btn
+end
+
+syncSecureButtons = function()
+    if Core.InCombat() then
+        Core.AfterCombat("BayzUIUF.prepull.secure", syncSecureButtons)
+        return
+    end
+    local regDriver = rawget(_G, "RegisterStateDriver")
+    local unregDriver = rawget(_G, "UnregisterStateDriver")
+    local shown = prePullPanel ~= nil and prePullPanel:IsShown()
+    local slots = shown and lastAudit and {
+        { row = prePullPanel.rows[3], data = lastAudit.food },
+        { row = prePullPanel.rows[4], data = lastAudit.flask },
+        { row = prePullPanel.rows[5], data = lastAudit.oil },
+    } or nil
+    for i = 1, 3 do
+        local entry = slots and slots[i]
+        local usable = entry and entry.data and entry.data.state == "in_bags" and entry.data.itemID
+        local btn = secureUseButtons[i]
+        if usable then
+            btn = btn or acquireSecureUseButton(i)
+            if btn then
+                btn:SetAttribute("type", "item")
+                btn:SetAttribute("item", "item:" .. tostring(entry.data.itemID))
+                btn:ClearAllPoints()
+                btn:SetPoint("RIGHT", entry.row.frame, "RIGHT", -4, 0)
+                btn:SetFrameLevel(prePullPanel:GetFrameLevel() + 10)
+                if btn.label then btn.label:SetText(Text.Get("prePullUse")) end
+                if type(regDriver) == "function" then pcall(regDriver, btn, "visibility", "[combat] hide; show") end
+                btn:Show()
+            end
+        elseif btn then
+            if type(unregDriver) == "function" then pcall(unregDriver, btn, "visibility") end
+            btn:Hide()
+        end
+    end
+end
+
+function ReadinessWindow.PushMissingToCart()
+    local audit = lastAudit or ReadinessWindow.RunPrePullAudit()
+    local list = audit and audit.missingConsumables or {}
+    if #list == 0 then
+        return false, 0, Text.Get("prePullCartNone")
+    end
+    local bagsAPI = rawget(_G, "BayzUI_BagsAPI")
+    if type(bagsAPI) == "table" and type(bagsAPI.AddToAuctionCart) == "function" then
+        local ok = pcall(bagsAPI.AddToAuctionCart, list)
+        if ok then
+            return true, #list, Text.Get("prePullCartAdded", #list)
+        end
+    end
+    return false, #list, Text.Get("prePullCartNoBags")
+end
+
+local function prePullRowTip(rowFrame)
+    local kind = rowFrame.ppKind
+    local a = lastAudit
+    if not a or not GameTooltip then return end
+    GameTooltip:SetOwner(rowFrame, "ANCHOR_RIGHT")
+    if kind == "enchants" then
+        GameTooltip:SetText(Text.Get("prePullEnchants"))
+        if #a.enchants.missing == 0 then
+            GameTooltip:AddLine(Text.Get("readyAllEnchanted"), 0.51, 0.88, 0.59, true)
+        else
+            for i = 1, #a.enchants.missing do
+                local m = a.enchants.missing[i]
+                local right = m.recommended or Text.Get("readyNo")
+                GameTooltip:AddDoubleLine(m.slotName, right, 0.99, 0.59, 0.49, 1, 0.88, 0.42)
+            end
+        end
+    elseif kind == "food" or kind == "flask" or kind == "oil" then
+        local d = a[kind]
+        GameTooltip:SetText(Text.Get(rowFrame.ppTitleKey))
+        if d.itemName then GameTooltip:AddLine(d.itemName, 1, 1, 1) end
+        if d.state == "elsewhere" and d.altCount then
+            GameTooltip:AddLine(Text.Get("prePullAltStock", d.altCount), 0.46, 0.84, 0.96, true)
+            if type(d.holders) == "table" then
+                for who, cnt in pairs(d.holders) do
+                    GameTooltip:AddDoubleLine(tostring(who), tostring(cnt), 0.72, 0.85, 0.96, 1, 1, 1)
+                end
+            end
+        elseif d.state == "in_bags" then
+            GameTooltip:AddLine(Text.Get("prePullInBag", d.bagCount or 1), 0.98, 0.80, 0.44, true)
+        elseif d.state == "active" then
+            GameTooltip:AddLine(Text.Get("prePullActive"), COLORS.yes[1], COLORS.yes[2], COLORS.yes[3], true)
+        elseif d.state == "combat_unknown" then
+            GameTooltip:AddLine(Text.Get("prePullCombatUnknown"), COLORS.unknown[1], COLORS.unknown[2], COLORS.unknown[3], true)
+        else
+            GameTooltip:AddLine(Text.Get("prePullMissing"), COLORS.no[1], COLORS.no[2], COLORS.no[3], true)
+        end
+    else
+        GameTooltip:SetText(Text.Get(rowFrame.ppTitleKey))
+    end
+    Widgets.TipName(GameTooltip)
+end
+
+local function prePullRowUntip(rowFrame)
+    if GameTooltip and GameTooltip:IsOwned(rowFrame) then GameTooltip:Hide() end
+end
+
+local PREPULL_ROW_DEFS = {
+    { key = "durability", title = "prePullDurability" },
+    { key = "bags",       title = "prePullBags" },
+    { key = "food",       title = "prePullFood" },
+    { key = "flask",      title = "prePullFlask" },
+    { key = "oil",        title = "prePullOil" },
+    { key = "enchants",   title = "prePullEnchants" },
+    { key = "classBuffs", title = "prePullClassBuffs" },
+}
+
+refreshPrePull = function()
+    if not prePullPanel or not prePullPanel:IsShown() then return end
+    local a = ReadinessWindow.RunPrePullAudit()
+    lastAudit = a
+
+    prePullPanel.header.title:SetText(Text.Get("prePullTitle"))
+    if a.issues == 0 then
+        prePullPanel.header.subtitle:SetText(Text.Get("prePullAllGood"))
+        prePullPanel.header.subtitle:SetTextColor(0.51, 0.88, 0.59)
+    else
+        prePullPanel.header.subtitle:SetText(Text.Get("prePullNeedCheck", a.issues))
+        prePullPanel.header.subtitle:SetTextColor(0.98, 0.80, 0.44)
+    end
+
+    local function setRow(idx, ok, statusText, color, reserveBtn, dotColor)
+        local r = prePullPanel.rows[idx]
+        r.name:SetText(Text.Get(PREPULL_ROW_DEFS[idx].title))
+        local dc = dotColor or (ok and COLORS.yes or color)
+        r.dot:SetColorTexture(dc[1], dc[2], dc[3], 1)
+        r.val:SetTextColor(color[1], color[2], color[3])
+        Core.Fit(r.val, statusText, reserveBtn and 158 or 210, nil, SMALLEST)
+    end
+
+    setRow(1, a.durability.ok,
+        a.durability.ok and format("%d%%", a.durability.lowest) or Text.Get("prePullRepair", a.durability.lowest),
+        a.durability.ok and COLORS.yes or COLORS.no, false)
+
+    local freeTxt = a.bags.free ~= nil and Text.Get(a.bags.ok and "prePullBagOk" or "prePullBagLow", a.bags.free) or Text.Get("readyUnknown")
+    setRow(2, a.bags.ok, freeTxt, a.bags.ok and COLORS.yes or COLORS.no, false)
+
+    local function drawConsumableRow(idx, d)
+        local txt, col, hasBtn, dotCol = "", COLORS.no, false, nil
+        if d.state == "active" then
+            txt, col = Text.Get("prePullActive"), COLORS.yes
+        elseif d.state == "combat_unknown" then
+            txt, col, dotCol = Text.Get("prePullCombatUnknown"), COLORS.unknown, COLORS.unknown
+        elseif d.state == "in_bags" then
+            txt = Text.Get("prePullInBag", d.bagCount or 1)
+            if a.inCombat then txt = txt .. " (" .. Text.Get("prePullCombat") .. ")" end
+            col = COLORS.partial
+            hasBtn = not a.inCombat
+        elseif d.state == "elsewhere" then
+            txt, col = Text.Get("prePullAltStock", d.altCount or 1), COLORS.elixir
+        else
+            txt, col = Text.Get("prePullMissing"), COLORS.no
+        end
+        setRow(idx, d.ok, txt, col, hasBtn, dotCol)
+    end
+    drawConsumableRow(3, a.food)
+    drawConsumableRow(4, a.flask)
+    drawConsumableRow(5, a.oil)
+
+    local enchTxt
+    if a.enchants.ok then
+        enchTxt = Text.Get("prePullAllEnch", a.enchants.done, a.enchants.worn)
+    else
+        local first = a.enchants.missing[1]
+        enchTxt = Text.Get("prePullMissEnch", #a.enchants.missing)
+        if first and first.recommended then
+            enchTxt = enchTxt .. " · " .. first.slotName .. ": " .. first.recommended
+        elseif first then
+            enchTxt = enchTxt .. " (" .. first.slotName .. ")"
+        end
+    end
+    setRow(6, a.enchants.ok, enchTxt, a.enchants.ok and COLORS.yes or COLORS.no, false)
+
+    local buffTxt = a.classBuffs.ok
+        and Text.Get("prePullBuffOk", a.classBuffs.raidCount)
+        or Text.Get("prePullBuffMiss", concat(a.classBuffs.missing, ", "))
+    setRow(7, a.classBuffs.ok, buffTxt, a.classBuffs.ok and COLORS.yes or COLORS.partial, false)
+
+    local missCount = #a.missingConsumables
+    if missCount > 0 and not a.inCombat then
+        prePullPanel.cartBtn:SetLabel(Text.Get("prePullCartBtn", missCount))
+        prePullPanel.cartBtn:SetUsable(true)
+    else
+        prePullPanel.cartBtn:SetLabel(Text.Get(a.inCombat and "prePullCombatUnknown" or "prePullCartNone"))
+        prePullPanel.cartBtn:SetUsable(false)
+    end
+    if prePullPanel.refreshBtn then prePullPanel.refreshBtn:SetLabel(Text.Get("prePullRefresh")) end
+    syncSecureButtons()
+end
+
+relabelPrePull = function()
+    if prePullPanel and prePullPanel:IsShown() then
+        refreshPrePull()
+    end
+end
+
+local prePullWatching = false
+local function onPrePullEvent()
+    if prePullPanel and prePullPanel:IsShown() then refreshPrePull() end
+end
+local PREPULL_EVENTS = { "BAG_UPDATE_DELAYED", "UPDATE_INVENTORY_DURABILITY", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_REGEN_ENABLED" }
+
+local function watchPrePull(on)
+    on = on and true or false
+    if on == prePullWatching then return end
+    prePullWatching = on
+    for i = 1, #PREPULL_EVENTS do
+        if on then Core.On(PREPULL_EVENTS[i], onPrePullEvent) else Core.Off(PREPULL_EVENTS[i], onPrePullEvent) end
+    end
+end
+
+local function buildPrePullPanel()
+    if prePullPanel then return prePullPanel end
+    local p = CreateFrame("Frame", PREPULL_NAME, UIParent)
+    p:Hide()
+    p:SetSize(368, 344)
+    p:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
+    p:SetFrameStrata("DIALOG")
+    p:SetClampedToScreen(true)
+    p:EnableMouse(true)
+    Widgets.Surface(p, "window")
+    local look = rawget(_G, "BayzUILook")
+    if type(look) == "table" and type(look.WindowRim) == "function" then look.WindowRim(p) end
+    local special = rawget(_G, "UISpecialFrames")
+    if type(special) == "table" then special[#special + 1] = PREPULL_NAME end
+    if BayzUI_GamePad and BayzUI_GamePad.RegisterWindow then BayzUI_GamePad.RegisterWindow(p, {}) end
+
+    p.header = Widgets.Header(p, Text.Get("prePullTitle"), "", function()
+        syncSecureButtons()
+    end)
+    p.close = Widgets.Close(p.header, function() ReadinessWindow.ClosePrePull() end)
+    p.close:SetPoint("TOPRIGHT", p.header, "TOPRIGHT", -12, -12)
+    p.refreshBtn = Widgets.Button(p.header, 64, 22, Text.Get("prePullRefresh"))
+    p.refreshBtn:SetPoint("RIGHT", p.close, "LEFT", -6, 0)
+    p.refreshBtn:SetScript("OnClick", function() refreshPrePull() end)
+
+    p.rows = {}
+    for i = 1, #PREPULL_ROW_DEFS do
+        local def = PREPULL_ROW_DEFS[i]
+        local rowFrame = Widgets.Row(p, 344, 26)
+        rowFrame:SetPoint("TOPLEFT", p, "TOPLEFT", 12, -68 - (i - 1) * 28)
+        rowFrame.ppKind = def.key
+        rowFrame.ppTitleKey = def.title
+        rowFrame:EnableMouse(true)
+        rowFrame:SetScript("OnEnter", prePullRowTip)
+        rowFrame:SetScript("OnLeave", prePullRowUntip)
+        rowFrame:SetScript("OnHide", prePullRowUntip)
+
+        local bg = rowFrame:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints(rowFrame)
+        bg:SetColorTexture(1, 1, 1, i % 2 == 0 and 0.04 or 0.02)
+
+        local dot = rowFrame:CreateTexture(nil, "ARTWORK")
+        dot:SetSize(6, 16)
+        dot:SetPoint("LEFT", rowFrame, "LEFT", 4, 0)
+
+        local name = Widgets.Label(rowFrame, Text.Get(def.title), "accent")
+        name:SetPoint("LEFT", dot, "RIGHT", 8, 0)
+        name:SetWidth(94)
+        name:SetWordWrap(false)
+
+        local val = Widgets.Label(rowFrame, "", "body")
+        val:SetPoint("LEFT", name, "RIGHT", 6, 0)
+        val:SetWordWrap(false)
+
+        p.rows[i] = { frame = rowFrame, dot = dot, name = name, val = val }
+    end
+
+    p.statusNote = Widgets.Label(p, "", "muted")
+    p.statusNote:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 14, 50)
+    p.statusNote:SetWidth(340)
+    p.statusNote:SetWordWrap(false)
+
+    p.cartBtn = Widgets.Button(p, 344, 26, Text.Get("prePullCartNone"))
+    p.cartBtn:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 12, 12)
+    p.cartBtn:SetScript("OnClick", function()
+        local ok, _, msg = ReadinessWindow.PushMissingToCart()
+        p.statusNote:SetText(msg or "")
+        if ok then
+            p.statusNote:SetTextColor(COLORS.yes[1], COLORS.yes[2], COLORS.yes[3])
+        else
+            p.statusNote:SetTextColor(COLORS.partial[1], COLORS.partial[2], COLORS.partial[3])
+        end
+    end)
+
+    p:HookScript("OnShow", function()
+        watchPrePull(true)
+        p.statusNote:SetText("")
+        refreshPrePull()
+    end)
+    p:HookScript("OnHide", function()
+        watchPrePull(false)
+        syncSecureButtons()
+    end)
+
+    prePullPanel = p
+    return p
+end
+
+function ReadinessWindow.IsPrePullOpen()
+    return prePullPanel ~= nil and prePullPanel:IsShown()
+end
+
+function ReadinessWindow.OpenPrePull()
+    local p = buildPrePullPanel()
+    p:ClearAllPoints()
+    if window and window:IsShown() then
+        local right = window.GetRight and window:GetRight()
+        local uiW = UIParent and UIParent.GetWidth and UIParent:GetWidth()
+        local winScale = window.GetEffectiveScale and window:GetEffectiveScale()
+        local uiScale = UIParent and UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()
+        local pScale = p.GetEffectiveScale and p:GetEffectiveScale()
+        local pW = p.GetWidth and p:GetWidth() or 368
+        local flipLeft = false
+        if type(right) == "number" and not ppSecret(right)
+            and type(uiW) == "number" and not ppSecret(uiW) and uiW > 0 then
+            local ws = (type(winScale) == "number" and not ppSecret(winScale) and winScale > 0) and winScale or 1
+            local us = (type(uiScale) == "number" and not ppSecret(uiScale) and uiScale > 0) and uiScale or 1
+            local ps = (type(pScale) == "number" and not ppSecret(pScale) and pScale > 0) and pScale or us
+            local pw = (type(pW) == "number" and not ppSecret(pW) and pW > 0) and pW or 368
+            if (right * (ws / us) + 6 + pw * (ps / us)) > (uiW - 12) then
+                flipLeft = true
+            end
+        end
+        if flipLeft then
+            p:SetPoint("TOPRIGHT", window, "TOPLEFT", -6, 0)
+        else
+            p:SetPoint("TOPLEFT", window, "TOPRIGHT", 6, 0)
+        end
+    else
+        p:SetPoint("CENTER", UIParent, "CENTER", 0, 20)
+    end
+    p:Show()
+    refreshPrePull()
+    return p
+end
+
+function ReadinessWindow.ClosePrePull()
+    if prePullPanel then prePullPanel:Hide() end
+end
+
+function ReadinessWindow.TogglePrePull()
+    if ReadinessWindow.IsPrePullOpen() then
+        ReadinessWindow.ClosePrePull()
+    else
+        ReadinessWindow.OpenPrePull()
+    end
+end
+
+local lastInstanceKey
+local function onReadyCheckAutoPop()
+    if Core.InCombat() then return end
+    if Core.Option("readyAutoPopReadyCheck") ~= true then return end
+    ReadinessWindow.OpenPrePull()
+end
+
+local function onInstanceAutoPop()
+    if Core.InCombat() then return end
+    if Core.Option("readyAutoPopInstance") ~= true then return end
+    local fn = rawget(_G, "IsInInstance")
+    if type(fn) ~= "function" then return end
+    local ok, inInst, instType = pcall(fn)
+    if not ok or ppSecret(inInst) or ppSecret(instType) then return end
+    if inInst and (instType == "party" or instType == "raid") then
+        local getInfo = rawget(_G, "GetInstanceInfo")
+        local instName
+        if type(getInfo) == "function" then
+            local okI, n = pcall(getInfo)
+            instName = okI and ppStr(n) or nil
+        end
+        local key = tostring(instType) .. ":" .. tostring(instName or "instance")
+        if lastInstanceKey ~= key then
+            lastInstanceKey = key
+            ReadinessWindow.OpenPrePull()
+        end
+    else
+        lastInstanceKey = nil
+    end
+end
+
 function ReadinessWindow.Start()
     Text.OnLanguage(relabel)
     if ns.Skeleton and ns.Skeleton.ResetSpots and type(hooksecurefunc) == "function" then
@@ -555,6 +1608,9 @@ function ReadinessWindow.Start()
         end)
     end
     Core.OnOption("readyWarnMinutes", countdowns)
+    Core.On("READY_CHECK", onReadyCheckAutoPop)
+    Core.On("PLAYER_ENTERING_WORLD", onInstanceAutoPop)
+    Core.On("ZONE_CHANGED_NEW_AREA", onInstanceAutoPop)
 
     if Core.InCombat() then
         Core.AfterCombat("BayzUIUF.readiness.button", attach)

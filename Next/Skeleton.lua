@@ -730,22 +730,14 @@ function Skeleton.OnMouse(fn)
     listeners[#listeners + 1] = fn
 end
 
-function Skeleton.Move(rootKey)
-    local root = roots[rootKey]
-    if not root or moving or Core.InCombat() then return false end
-    if not pcall(root.StartMoving, root) then return false end
-    moving = rootKey
-    watchCombat()
-    return true
-end
+local DROP_QUEUE = "Skeleton.drop"
+local WHEEL_QUEUE = "Skeleton.wheel"
+local pendingDrop
+local pendingWheelOff = false
 
-function Skeleton.Drop()
-    local rootKey = moving
-    if not rootKey then return nil end
-    moving = nil
-    watchCombat()
-    if Core.InCombat() then return rootKey end
+local function finishDrop(rootKey)
     local root = roots[rootKey]
+    if not root then return end
     root:StopMovingOrSizing()
 
     local x, y = root:GetCenter()
@@ -757,14 +749,60 @@ function Skeleton.Drop()
     else
         Skeleton.Apply()
     end
+end
+
+local function flushDrop()
+    local rootKey = pendingDrop
+    if not rootKey or Core.InCombat() then return end
+    pendingDrop = nil
+    finishDrop(rootKey)
+end
+
+local function flushWheelOff()
+    if not pendingWheelOff or Core.InCombat() then return end
+    pendingWheelOff = false
+    if wheelOn then
+        Skeleton.WheelKeys(false)
+    end
+end
+
+function Skeleton.Move(rootKey)
+    local root = roots[rootKey]
+    if not root or moving or Core.InCombat() then return false end
+    if pendingDrop then flushDrop() end
+    if not pcall(root.StartMoving, root) then return false end
+    moving = rootKey
+    watchCombat()
+    return true
+end
+
+function Skeleton.Drop()
+    local rootKey = moving
+    if not rootKey then return nil end
+    moving = nil
+    watchCombat()
+    if Core.InCombat() then
+        pendingDrop = rootKey
+        Core.AfterCombat(DROP_QUEUE, flushDrop)
+        return rootKey
+    end
+    finishDrop(rootKey)
     return rootKey
 end
 
 function Skeleton.WheelKeys(on)
     on = on and true or false
     if not sizeButton then return false end
+    if on then pendingWheelOff = false end
     if on == wheelOn then return true end
-    if Core.InCombat() then return false end
+    if Core.InCombat() then
+        if not on and wheelOn then
+            pendingWheelOff = true
+            Core.AfterCombat(WHEEL_QUEUE, flushWheelOff)
+        end
+        return false
+    end
+    pendingWheelOff = false
     if on then
         SetOverrideBindingClick(sizeButton, true, WHEEL_UP, "BayzUIUnitFramesQuickSize", "WheelUp")
         SetOverrideBindingClick(sizeButton, true, WHEEL_DOWN, "BayzUIUnitFramesQuickSize", "WheelDown")

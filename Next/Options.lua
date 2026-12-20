@@ -19,8 +19,26 @@ Text.Add({
     koKR = {
         opt_partyScale = "파티 크기",
         opt_raidScale = "공격대 크기",
+        opt_readyAutoPopReadyCheck = "전투 준비 시 출격 체크 자동 열기",
+        opt_readyAutoPopInstance = "던전·공격대 입장 시 출격 체크 자동 열기",
         tip_partyScale = "전체 크기를 기준으로 파티 프레임만 따로 조절합니다.",
         tip_raidScale = "전체 크기를 기준으로 공격대 프레임만 따로 조절합니다.",
+        tip_readyAutoPopReadyCheck = "전투 준비 확인이 시작되면 전투 중이 아닐 때 내 출격 체크 창을 자동으로 엽니다.",
+        tip_readyAutoPopInstance = "던전이나 공격대에 새로 입장할 때 내구도·가방·소모품·마법부여를 점검합니다.",
+        secStatus = "현재 상태", secPresets = "빠른 프리셋 (원클릭)",
+        kpiFrames = "활성 %d/%d", kpiLocked = "잠금", kpiUnlocked = "이동 가능",
+        kpiTestOff = "테스트: 꺼짐", kpiTestAlone = "테스트: 혼자", kpiTestParty = "테스트: 파티", kpiTestRaid = "테스트: 공격대",
+        kpiCombatSafe = "안전", kpiCombatWait = "전투 중 대기",
+        kpiPending = "적용 대기", kpiSynced = "동기화",
+        presetSolo = "솔로", presetParty = "5인 파티", presetRaidHealer = "공격대 힐러", presetTank = "탱커",
+        tipPresetSolo = "1인 플레이용: 공격대 내 파티 숨김, 위협 미터·거리 흐림 해제, 기본 크기.",
+        tipPresetParty = "5인 던전용: 역할 정렬, 위협 미터, 거리 흐림, 파티 크기 110%.",
+        tipPresetRaidHealer = "공격대 힐러용: 공격대 자원 바, 역할 정렬, 거리 흐림, 공격대 크기 115%.",
+        tipPresetTank = "탱커용: 탱커 위협 색, 위협 미터, 역할 정렬, 전체 크기 105%.",
+        presetApplied = "프리셋 적용됨: %s",
+        resetDone = "모든 프레임 위치·크기를 초기화했습니다.",
+        resetDeferred = "전투가 끝나면 모든 프레임 위치·크기가 초기화됩니다.",
+        tipPrePull = "개인 출격 체크 창(내구도·가방·소모품·마법부여·버프)을 열거나 닫습니다.",
         wordOn = "켬", wordOff = "끔", wordClose = "닫기", languageAuto = "자동",
         tabCast = "시전·자원", tabAuras = "버프·디버프", tabGroup = "파티·공격대", tabPlates = "이름표",
         tabAbout = "정보",
@@ -104,8 +122,26 @@ Text.Add({
     enUS = {
         opt_partyScale = "Party size",
         opt_raidScale = "Raid size",
+        opt_readyAutoPopReadyCheck = "Auto-open Pre-Pull on ready check",
+        opt_readyAutoPopInstance = "Auto-open Pre-Pull on instance entry",
         tip_partyScale = "Scale only party frames relative to the global size.",
         tip_raidScale = "Scale only raid frames relative to the global size.",
+        tip_readyAutoPopReadyCheck = "Automatically opens the Pre-Pull Autopilot checklist when a ready check starts out of combat.",
+        tip_readyAutoPopInstance = "Automatically checks durability, bags, consumables, enchants and buffs upon entering a dungeon or raid.",
+        secStatus = "Live Status", secPresets = "Quick Presets (1-Click)",
+        kpiFrames = "Active %d/%d", kpiLocked = "Locked", kpiUnlocked = "Unlocked",
+        kpiTestOff = "Test: Off", kpiTestAlone = "Test: Solo", kpiTestParty = "Test: Party", kpiTestRaid = "Test: Raid",
+        kpiCombatSafe = "Safe", kpiCombatWait = "Combat lock",
+        kpiPending = "Pending apply", kpiSynced = "Synced",
+        presetSolo = "Solo", presetParty = "5-Man Party", presetRaidHealer = "Raid Healer", presetTank = "Tank",
+        tipPresetSolo = "Solo defaults: party hidden in raid, threat meter & range fade off, 100% scale.",
+        tipPresetParty = "5-man dungeon: role order, threat meter, range fade, 110% party scale.",
+        tipPresetRaidHealer = "Raid healer: raid power bars, role order, range fade, 115% raid scale.",
+        tipPresetTank = "Tank: tank threat plates, threat meter, role order, 105% global scale.",
+        presetApplied = "Preset applied: %s",
+        resetDone = "All frame positions and scales reset.",
+        resetDeferred = "Frame positions and scales will reset after combat.",
+        tipPrePull = "Open or close your Pre-Pull checklist (durability, bags, consumables, enchants, buffs).",
         wordOn = "On", wordOff = "Off", wordClose = "Close", languageAuto = "Auto",
         tabCast = "Cast & power", tabAuras = "Buffs & debuffs", tabGroup = "Party & raid", tabPlates = "Nameplates",
         tabAbout = "About",
@@ -189,8 +225,26 @@ Text.Add({
     deDE = {
         opt_partyScale = "Gruppengröße",
         opt_raidScale = "Schlachtzuggröße",
+        opt_readyAutoPopReadyCheck = "Ausflug-Check bei Bereitschaftscheck",
+        opt_readyAutoPopInstance = "Ausflug-Check beim Instanzbeitritt",
         tip_partyScale = "Nur Gruppenfenster relativ zur allgemeinen Größe skalieren.",
         tip_raidScale = "Nur Schlachtzugfenster relativ zur allgemeinen Größe skalieren.",
+        tip_readyAutoPopReadyCheck = "Öffnet die Pre-Pull-Checkliste automatisch beim Bereitschaftscheck außerhalb des Kampfes.",
+        tip_readyAutoPopInstance = "Prüft Haltbarkeit, Taschen, Verbrauchsgüter und Verzauberungen beim Betreten einer Instanz.",
+        secStatus = "Status", secPresets = "Schnell-Presets (1-Klick)",
+        kpiFrames = "Aktiv %d/%d", kpiLocked = "Gesperrt", kpiUnlocked = "Entsperrt",
+        kpiTestOff = "Test: Aus", kpiTestAlone = "Test: Solo", kpiTestParty = "Test: Gruppe", kpiTestRaid = "Test: Raid",
+        kpiCombatSafe = "Sicher", kpiCombatWait = "Kampfsperre",
+        kpiPending = "Ausstehend", kpiSynced = "Synchron",
+        presetSolo = "Solo", presetParty = "5er-Gruppe", presetRaidHealer = "Raid-Heiler", presetTank = "Tank",
+        tipPresetSolo = "Solo-Standardwerte: 100% Größe, Bedrohungsliste aus.",
+        tipPresetParty = "5er-Dungeon: Rollenreihenfolge, Bedrohungsliste, Reichweite, Gruppe 110%.",
+        tipPresetRaidHealer = "Raid-Heiler: Raid-Kraftleisten, Reichweite, Raid 115%.",
+        tipPresetTank = "Tank: Tank-Bedrohungsfarben, Bedrohungsliste, Größe 105%.",
+        presetApplied = "Preset angewandt: %s",
+        resetDone = "Alle Fensterpositionen und -größen zurückgesetzt.",
+        resetDeferred = "Wird nach dem Kampf zurückgesetzt.",
+        tipPrePull = "Öffnet oder schließt die Pre-Pull-Checkliste.",
         wordOn = "An", wordOff = "Aus", wordClose = "Schließen", languageAuto = "Automatisch",
         tabCast = "Zauber & Kraft", tabAuras = "Buffs & Debuffs", tabGroup = "Gruppe & Raid",
         tabPlates = "Plaketten", tabAbout = "Info",
@@ -340,6 +394,24 @@ Text.Add({
         tip_raidHorizontal = "Chaque groupe de raid forme une ligne au lieu d'une colonne.",
         tip_raidPower = "Une fine barre de mana ou d'énergie sous la vie de chaque membre du raid.",
         tip_readyWarnMinutes = "Dans le tableau de préparation, les durées de repas et de flacon égales ou inférieures à ce temps sont signalées.",
+        opt_readyAutoPopReadyCheck = "Ouvrir l'auto-contrôle lors de l'appel",
+        opt_readyAutoPopInstance = "Ouvrir l'auto-contrôle en instance",
+        tip_readyAutoPopReadyCheck = "Ouvre automatiquement la liste pré-pull hors combat lors d'un appel de préparation.",
+        tip_readyAutoPopInstance = "Vérifie durabilité, sacs, consommables et enchantements à l'entrée d'un donjon ou raid.",
+        secStatus = "État", secPresets = "Préréglages (1 clic)",
+        kpiFrames = "Actifs %d/%d", kpiLocked = "Verrouillé", kpiUnlocked = "Déverrouillé",
+        kpiTestOff = "Test : Non", kpiTestAlone = "Test : Solo", kpiTestParty = "Test : Groupe", kpiTestRaid = "Test : Raid",
+        kpiCombatSafe = "Libre", kpiCombatWait = "En combat",
+        kpiPending = "En attente", kpiSynced = "Synchro",
+        presetSolo = "Solo", presetParty = "Groupe 5", presetRaidHealer = "Soigneur raid", presetTank = "Tank",
+        tipPresetSolo = "Solo : échelle 100%, compteur de menace désactivé.",
+        tipPresetParty = "Donjon 5 : tri par rôle, menace, portée, groupe 110%.",
+        tipPresetRaidHealer = "Soigneur raid : barres de ressource, portée, raid 115%.",
+        tipPresetTank = "Tank : couleurs menace tank, compteur menace, échelle 105%.",
+        presetApplied = "Préréglage appliqué : %s",
+        resetDone = "Positions et tailles réinitialisées.",
+        resetDeferred = "Réinitialisation prévue après le combat.",
+        tipPrePull = "Ouvre ou ferme la liste de contrôle pré-pull.",
         tip_nameplates = "Les barres d'info ennemies prennent l'apparence BayzUI ; désactivé, celles du jeu restent.",
         tip_plateCastbar = "Une barre d'incantation sous la barre d'info d'un ennemi.",
         tip_plateDebuffs = "Vos propres affaiblissements en icônes au-dessus de la barre d'info d'un ennemi.",
@@ -359,8 +431,26 @@ Text.Add({
     esES = {
         opt_partyScale = "Tamaño del grupo",
         opt_raidScale = "Tamaño de banda",
+        opt_readyAutoPopReadyCheck = "Abrir lista pre-pull al comprobar listo",
+        opt_readyAutoPopInstance = "Abrir lista pre-pull al entrar a estancia",
         tip_partyScale = "Ajusta los marcos de grupo respecto al tamaño global.",
         tip_raidScale = "Ajusta los marcos de banda respecto al tamaño global.",
+        tip_readyAutoPopReadyCheck = "Abre la lista de comprobación pre-pull automáticamente fuera de combate al iniciar comprobación de banda.",
+        tip_readyAutoPopInstance = "Comprueba durabilidad, bolsas, consumibles y encantamientos al entrar en mazmorra o banda.",
+        secStatus = "Estado", secPresets = "Perfiles rápidos (1 clic)",
+        kpiFrames = "Activos %d/%d", kpiLocked = "Bloqueado", kpiUnlocked = "Desbloqueado",
+        kpiTestOff = "Prueba: No", kpiTestAlone = "Prueba: Solo", kpiTestParty = "Prueba: Grupo", kpiTestRaid = "Prueba: Banda",
+        kpiCombatSafe = "Seguro", kpiCombatWait = "En combate",
+        kpiPending = "Pendiente", kpiSynced = "Aplicado",
+        presetSolo = "Solo", presetParty = "Grupo 5", presetRaidHealer = "Sanador banda", presetTank = "Tanque",
+        tipPresetSolo = "Solo: escala 100%, medidor de amenaza desactivado.",
+        tipPresetParty = "Mazmorra 5: orden por rol, amenaza, alcance, grupo 110%.",
+        tipPresetRaidHealer = "Sanador de banda: barras de poder, alcance, banda 115%.",
+        tipPresetTank = "Tanque: colores amenaza tanque, medidor amenaza, escala 105%.",
+        presetApplied = "Perfil aplicado: %s",
+        resetDone = "Posiciones y escalas restablecidas.",
+        resetDeferred = "Se restablecerá tras el combate.",
+        tipPrePull = "Abre o cierra la lista de comprobación pre-pull.",
         wordOn = "Sí", wordOff = "No", wordClose = "Cerrar", languageAuto = "Automático",
         tabCast = "Hechizos, poder", tabAuras = "Efectos", tabGroup = "Grupo y banda", tabPlates = "Placas",
         tabAbout = "Acerca de",
@@ -444,8 +534,26 @@ Text.Add({
     ruRU = {
         opt_partyScale = "Размер группы",
         opt_raidScale = "Размер рейда",
+        opt_readyAutoPopReadyCheck = "Автопроверка при проверке готовности",
+        opt_readyAutoPopInstance = "Автопроверка при входе в подземелье",
         tip_partyScale = "Размер рамок группы относительно общего масштаба.",
         tip_raidScale = "Размер рамок рейда относительно общего масштаба.",
+        tip_readyAutoPopReadyCheck = "Автоматически открывает список предпулловой проверки вне боя при начале проверки готовности.",
+        tip_readyAutoPopInstance = "Проверяет прочность, сумки, расходники и чары при входе в подземелье или рейд.",
+        secStatus = "Состояние", secPresets = "Быстрые профили (1 клик)",
+        kpiFrames = "Вкл %d/%d", kpiLocked = "Заблокир.", kpiUnlocked = "Свободно",
+        kpiTestOff = "Тест: Выкл", kpiTestAlone = "Тест: Один", kpiTestParty = "Тест: Группа", kpiTestRaid = "Тест: Рейд",
+        kpiCombatSafe = "Готово", kpiCombatWait = "В бою",
+        kpiPending = "Ожидание", kpiSynced = "Синхр.",
+        presetSolo = "Соло", presetParty = "Группа 5", presetRaidHealer = "Лекарь рейда", presetTank = "Танк",
+        tipPresetSolo = "Соло: масштаб 100%, угроза выкл.",
+        tipPresetParty = "Подземелье 5: порядок ролей, угроза, дальность, группа 110%.",
+        tipPresetRaidHealer = "Лекарь рейда: полосы ресурсов, дальность, рейд 115%.",
+        tipPresetTank = "Танк: цвета угрозы танка, индикатор угрозы, масштаб 105%.",
+        presetApplied = "Профиль применён: %s",
+        resetDone = "Позиции и размеры сброшены.",
+        resetDeferred = "Сброс выполнится после боя.",
+        tipPrePull = "Открыть или закрыть список предпулловой проверки.",
         wordOn = "Вкл", wordOff = "Выкл", wordClose = "Закрыть", languageAuto = "Авто",
         tabCast = "Заклинания", tabAuras = "Эффекты", tabGroup = "Группа и рейд", tabPlates = "Индикаторы",
         tabAbout = "Об аддоне",
@@ -529,8 +637,26 @@ Text.Add({
     zhCN = {
         opt_partyScale = "小队框体大小",
         opt_raidScale = "团队框体大小",
+        opt_readyAutoPopReadyCheck = "就位确认时自动打开出击检查",
+        opt_readyAutoPopInstance = "进入副本时自动打开出击检查",
         tip_partyScale = "单独调整小队框体，以全局大小为基准。",
         tip_raidScale = "单独调整团队框体，以全局大小为基准。",
+        tip_readyAutoPopReadyCheck = "在非战斗状态发起就位确认时自动打开个人出击检查清单。",
+        tip_readyAutoPopInstance = "进入地下城或团队副本时自动检查耐久度、背包空位、消耗品和附魔。",
+        secStatus = "实时状态", secPresets = "快捷预设（一键）",
+        kpiFrames = "启用 %d/%d", kpiLocked = "已锁定", kpiUnlocked = "可移动",
+        kpiTestOff = "测试：关", kpiTestAlone = "测试：单人", kpiTestParty = "测试：小队", kpiTestRaid = "测试：团队",
+        kpiCombatSafe = "安全", kpiCombatWait = "战斗锁定",
+        kpiPending = "待应用", kpiSynced = "已同步",
+        presetSolo = "单人", presetParty = "5人小队", presetRaidHealer = "团队治疗", presetTank = "坦克",
+        tipPresetSolo = "单人默认：团队中隐藏小队，关闭仇恨列表与距离淡出，100% 缩放。",
+        tipPresetParty = "5人地下城：按职责排序、仇恨列表、距离淡出、小队 110%。",
+        tipPresetRaidHealer = "团队治疗：显示团队能量条、职责排序、距离淡出、团队 115%。",
+        tipPresetTank = "坦克：坦克仇恨配色、仇恨列表、职责排序、全局 105%。",
+        presetApplied = "已应用预设：%s",
+        resetDone = "已重置所有框体位置和大小。",
+        resetDeferred = "战斗结束后将重置框体位置和大小。",
+        tipPrePull = "打开或关闭个人出击检查清单。",
         wordOn = "开", wordOff = "关", wordClose = "关闭", languageAuto = "自动",
         tabCast = "施法与资源", tabAuras = "增益与减益", tabGroup = "队伍与团队", tabPlates = "姓名板",
         tabAbout = "关于",
@@ -614,8 +740,26 @@ Text.Add({
     zhTW = {
         opt_partyScale = "隊伍框架大小",
         opt_raidScale = "團隊框架大小",
+        opt_readyAutoPopReadyCheck = "就位確認時自動開啟出擊檢查",
+        opt_readyAutoPopInstance = "進入副本時自動開啟出擊檢查",
         tip_partyScale = "單獨調整隊伍框架，以整體大小為基準。",
         tip_raidScale = "單獨調整團隊框架，以整體大小為基準。",
+        tip_readyAutoPopReadyCheck = "在非戰鬥狀態發起就位確認時自動開啟個人出擊檢查清單。",
+        tip_readyAutoPopInstance = "進入地城或團隊副本時自動檢查耐久度、背包空位、消耗品和附魔。",
+        secStatus = "即時狀態", secPresets = "快速預設（一鍵）",
+        kpiFrames = "啟用 %d/%d", kpiLocked = "已鎖定", kpiUnlocked = "可移動",
+        kpiTestOff = "測試：關", kpiTestAlone = "測試：單人", kpiTestParty = "測試：隊伍", kpiTestRaid = "測試：團隊",
+        kpiCombatSafe = "安全", kpiCombatWait = "戰鬥鎖定",
+        kpiPending = "待套用", kpiSynced = "已同步",
+        presetSolo = "單人", presetParty = "5人隊伍", presetRaidHealer = "團隊治療", presetTank = "坦克",
+        tipPresetSolo = "單人預設：團隊中隱藏隊伍，關閉仇恨列表與距離淡出，100% 縮放。",
+        tipPresetParty = "5人地城：依職責排序、仇恨列表、距離淡出、隊伍 110%。",
+        tipPresetRaidHealer = "團隊治療：顯示團隊能量條、職責排序、距離淡出、團隊 115%。",
+        tipPresetTank = "坦克：坦克仇恨配色、仇恨列表、職責排序、整體 105%。",
+        presetApplied = "已套用預設：%s",
+        resetDone = "已重置所有框架位置和大小。",
+        resetDeferred = "戰鬥結束後將重置框架位置和大小。",
+        tipPrePull = "開啟或關閉個人出擊檢查清單。",
         wordOn = "開", wordOff = "關", wordClose = "關閉", languageAuto = "自動",
         tabCast = "施法與資源", tabAuras = "增益與減益", tabGroup = "隊伍與團隊", tabPlates = "名條",
         tabAbout = "關於",
@@ -805,6 +949,84 @@ local function note(key, text, lines)
     return { kind = "note", key = key, text = text, lines = lines }
 end
 
+local function liveStatusText()
+    local active, total = 0, #Core.FRAME_KEYS
+    for i = 1, total do
+        if Core.Enabled(Core.FRAME_KEYS[i]) then active = active + 1 end
+    end
+    local locked = Core.Option("locked") ~= false
+    local lockBadge = locked and ("|cff56C896" .. Text.Get("kpiLocked") .. "|r")
+        or ("|cffF8A51C" .. Text.Get("kpiUnlocked") .. "|r")
+    local testingFn = other("Arrange", "Testing")
+    local choiceFn = other("Arrange", "Choice")
+    local testKey = "kpiTestOff"
+    if testingFn and testingFn() == true then
+        local ch = choiceFn and choiceFn() or "party"
+        testKey = ch == "raid" and "kpiTestRaid" or (ch == "alone" and "kpiTestAlone" or "kpiTestParty")
+    end
+    local testColor = testKey == "kpiTestOff" and "|cff8A9BA8" or "|cff75D6F5"
+    local combat = Core.InCombat()
+    local combatBadge = combat and ("|cffE0635C" .. Text.Get("kpiCombatWait") .. "|r")
+        or ("|cff56C896" .. Text.Get("kpiCombatSafe") .. "|r")
+    local pendingFn = other("Skeleton", "Pending")
+    local pending = pendingFn and pendingFn() == true
+    local syncBadge = pending and ("|cffF8A51C" .. Text.Get("kpiPending") .. "|r")
+        or ("|cff56C896" .. Text.Get("kpiSynced") .. "|r")
+    return "|cffF2B45A" .. Text.Get("kpiFrames", active, total) .. "|r  ·  " .. lockBadge
+        .. "  ·  " .. testColor .. Text.Get(testKey) .. "|r\n"
+        .. combatBadge .. "  ·  " .. syncBadge
+end
+
+local PRESETS = {
+    solo = {
+        label = "presetSolo",
+        opts = { partyInRaid = false, partyRoleOrder = false, raidPower = false, plateTankMode = false, threatMeter = false, rangeFade = false, scale = 1 },
+        partyScale = 1, raidScale = 1,
+    },
+    party = {
+        label = "presetParty",
+        opts = { partyInRaid = false, partyRoleOrder = true, raidPower = false, plateTankMode = false, threatMeter = true, rangeFade = true, scale = 1 },
+        partyScale = 1.1, raidScale = 1,
+    },
+    raidHealer = {
+        label = "presetRaidHealer",
+        opts = { partyInRaid = false, partyRoleOrder = true, raidPower = true, plateTankMode = false, threatMeter = false, rangeFade = true, scale = 1 },
+        partyScale = 1, raidScale = 1.15,
+    },
+    tank = {
+        label = "presetTank",
+        opts = { partyInRaid = false, partyRoleOrder = true, raidPower = false, plateTankMode = true, threatMeter = true, rangeFade = false, scale = 1.05 },
+        partyScale = 1, raidScale = 0.95,
+    },
+}
+
+local function applyPreset(presetKey, w)
+    local p = PRESETS[presetKey]
+    if not p then return end
+    writing = true
+    for k, v in pairs(p.opts) do
+        Core.Call(Core.SetOption, k, v)
+    end
+    local setOwn = other("Skeleton", "SetOwnScale")
+    if setOwn then
+        Core.Call(setOwn, "party", p.partyScale)
+        Core.Call(setOwn, "raid", p.raidScale)
+    end
+    local apply = other("Skeleton", "Apply")
+    if apply then Core.Call(apply) end
+    local follow = other("Arrange", "ScaleChanged")
+    if follow then
+        follow("party")
+        follow("raid")
+    end
+    writing = false
+    if w and w.Notice then
+        local msg = Text.Get("presetApplied", Text.Get(p.label))
+        if Core.InCombat() then msg = msg .. " · " .. Text.Get("combatLater") end
+        w:Notice(msg)
+    end
+end
+
 local function describe()
     local frames = {}
     for i = 1, #Core.FRAME_KEYS do
@@ -842,18 +1064,23 @@ local function describe()
         end,
         tabs = {
             { key = "frames", text = T("secFrames"), help = T("hint"), sections = {
+                { text = T("secStatus"), column = 1, rows = {
+                    note("liveStatus", liveStatusText, 2),
+                } },
                 { text = T("secFrames"), column = 1, rows = {
                     { kind = "multi", key = "enabled", columns = 2, options = frames,
                         get = function(frameKey) return Core.Enabled(frameKey) end,
                         set = setEnabled },
                     toggle("hideBlizzard"),
                 } },
+                { text = T("secGeneral"), column = 1, rows = {
+                    { kind = "choice", key = "language", text = T("language"), tip = T("tip_language"),
+                        options = languages,
+                        get = function() return Core.Option("language") end,
+                        set = setLanguage },
+                } },
                 { text = T("secLayout"), column = 2, rows = {
-                    size("scale", "scale"),
-                    { kind = "action", key = "lock", tone = "green", tip = T("tipLock"),
-                        text = function() return Text.Get(Core.Option("locked") and "unlock" or "lock") end,
-                        run = function() set("locked", not Core.Option("locked")) end },
-                    { kind = "action", key = "test", tip = T("tipTest"),
+                    { kind = "action", key = "test", tone = "green", tip = T("tipTest"),
                         text = function()
                             local testing = other("Arrange", "Testing")
                             return Text.Get(testing and testing() == true and "testOff" or "testOn")
@@ -863,18 +1090,42 @@ local function describe()
                             local test, testing = other("Arrange", "Test"), other("Arrange", "Testing")
                             if test then write(test, not (testing and testing() == true)) end
                         end },
-                    { kind = "action", key = "resetPos", text = T("resetPos"), tip = T("tipResetPos"),
-                        enabled = function() return other("Skeleton", "ResetSpots") ~= nil end,
+                    { kind = "action", key = "unlock", tone = "steel", tip = T("tipLock"),
+                        hidden = function() return Core.Option("locked") == false end,
+                        text = T("unlock"),
+                        run = function() set("locked", false) end },
+                    { kind = "action", key = "lock", tone = "gold", tip = T("tipLock"),
+                        hidden = function() return Core.Option("locked") ~= false end,
+                        text = T("lock"),
+                        run = function() set("locked", true) end },
+                    { kind = "action", key = "prePull", text = T("prePullBtn"), tip = T("tipPrePull"),
+                        enabled = function() return other("ReadinessWindow", "TogglePrePull") ~= nil end,
                         run = function()
+                            local fn = other("ReadinessWindow", "TogglePrePull")
+                            if fn then Core.Call(fn) end
+                        end },
+                    size("scale", "scale"),
+                    { kind = "action", key = "resetPos", tone = "steel", text = T("resetPos"), tip = T("tipResetPos"),
+                        enabled = function() return other("Skeleton", "ResetSpots") ~= nil end,
+                        run = function(w)
                             local reset = other("Skeleton", "ResetSpots")
-                            if reset then Core.Call(reset) end
+                            if reset then
+                                Core.Call(reset)
+                                if w and w.Notice then
+                                    w:Notice(Text.Get(Core.InCombat() and "resetDeferred" or "resetDone"))
+                                end
+                            end
                         end },
                 } },
-                { text = T("secGeneral"), column = 2, rows = {
-                    { kind = "choice", key = "language", text = T("language"), tip = T("tip_language"),
-                        options = languages,
-                        get = function() return Core.Option("language") end,
-                        set = setLanguage },
+                { text = T("secPresets"), column = 2, rows = {
+                    { kind = "action", key = "presetSolo", text = T("presetSolo"), tip = T("tipPresetSolo"),
+                        run = function(w) applyPreset("solo", w) end },
+                    { kind = "action", key = "presetParty", text = T("presetParty"), tip = T("tipPresetParty"),
+                        run = function(w) applyPreset("party", w) end },
+                    { kind = "action", key = "presetRaidHealer", text = T("presetRaidHealer"), tip = T("tipPresetRaidHealer"),
+                        run = function(w) applyPreset("raidHealer", w) end },
+                    { kind = "action", key = "presetTank", text = T("presetTank"), tip = T("tipPresetTank"),
+                        run = function(w) applyPreset("tank", w) end },
                 } },
             } },
             { key = "display", text = T("secDisplay"), sections = {
@@ -935,6 +1186,8 @@ local function describe()
                 } },
                 { text = T("readyTitle"), column = 2, rows = {
                     choice("readyWarnMinutes", "readyWarnSetting", minutes),
+                    toggle("readyAutoPopReadyCheck"),
+                    toggle("readyAutoPopInstance"),
                     { kind = "action", key = "readiness", text = T("readyOpen"), tip = T("tipReadiness"),
                         enabled = function() return other("ReadinessWindow", "Toggle") ~= nil end,
                         run = function()
@@ -1059,8 +1312,18 @@ local function popupBuild()
     popup:Hide()
     popup:SetSize(390, 116)
     popup:SetPoint("CENTER", UIParent, "CENTER", 0, 120)
+    popup:SetClampedToScreen(true)
     popup:EnableMouse(true)
     W.Surface(popup)
+    local bzLook = ns.BzLook or rawget(_G, "BayzUILook")
+    if type(bzLook) == "table" and type(bzLook.WindowRim) == "function" then
+        bzLook.WindowRim(popup, ACCENT)
+    end
+    local accentStrip = popup:CreateTexture(nil, "ARTWORK")
+    accentStrip:SetPoint("TOPLEFT", popup, "TOPLEFT", 1, -1)
+    accentStrip:SetPoint("TOPRIGHT", popup, "TOPRIGHT", -1, -1)
+    accentStrip:SetHeight(2)
+    accentStrip:SetColorTexture(ACCENT[1], ACCENT[2], ACCENT[3], 1)
     popup.label = W.Label(popup, nil, "accent")
     popup.label:SetPoint("TOP", popup, "TOP", 0, -14)
     local edit = W.Edit(popup, 346, 27)

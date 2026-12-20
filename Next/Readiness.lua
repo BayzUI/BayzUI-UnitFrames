@@ -61,6 +61,7 @@ local BUFF_GROUPS = {
     spirit = CLASS_BUFFS.spirit,
     partyAura = PARTY_AURAS,
 }
+local RAID_BUFF_KEYS = { "fort", "int", "motw", "paladin", "spirit" }
 Readiness.ELIXIR, Readiness.CLASS_BUFFS, Readiness.PARTY_AURAS = ELIXIR, CLASS_BUFFS, PARTY_AURAS
 local SLOTS = {
     { 1, "readyHead" }, { 3, "readyShoulders" }, { 15, "readyBack" }, { 5, "readyChest" }, { 9, "readyWrists" },
@@ -158,6 +159,8 @@ end
 
 local function sample(m, now)
     local food, flask, foodEnd, flaskEnd = m.food, m.flask, m.foodEnd, m.flaskEnd
+    local elixir, elixirEnd = m.elixir, m.elixirEnd
+    local raidBuffs, partyAura = m.raidBuffs, m.partyAura
     local gear, stamp = m.gear, m.stamp
     if not observable(m) then
         clearBuffs(m, "unknown")
@@ -177,11 +180,14 @@ local function sample(m, now)
                     m.elixir, m.elixirEnd = "unknown", nil
                 end
                 local rbCount = 0
-                for _, rk in ipairs({ "fort", "int", "motw", "paladin", "spirit" }) do
-                    if found[rk] ~= nil then rbCount = rbCount + 1 end
+                for i = 1, #RAID_BUFF_KEYS do
+                    if found[RAID_BUFF_KEYS[i]] ~= nil then rbCount = rbCount + 1 end
                 end
                 m.raidBuffs = complete and rbCount or (rbCount > 0 and rbCount or nil)
                 m.partyAura = found.partyAura ~= nil and true or (complete and false or nil)
+            else
+                m.elixir, m.elixirEnd = "unknown", nil
+                m.raidBuffs, m.partyAura = nil, nil
             end
         end
         if m.own then
@@ -210,6 +216,8 @@ local function sample(m, now)
         end
     end
     return food ~= m.food or flask ~= m.flask or foodEnd ~= m.foodEnd or flaskEnd ~= m.flaskEnd
+        or elixir ~= m.elixir or elixirEnd ~= m.elixirEnd
+        or raidBuffs ~= m.raidBuffs or partyAura ~= m.partyAura
         or gear ~= m.gear or stamp ~= m.stamp
 end
 

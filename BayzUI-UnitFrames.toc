@@ -34,6 +34,7 @@ Libs\BayzUIGamePad\GamePad.lua
 Libs\BayzUISkin\Skin.lua
 Libs\BayzUIShare\Share.lua
 Libs\BayzUISettings\Settings.lua
+Libs\BayzUILook\Look.lua
 Next\Core.lua
 Next\BarArt.lua
 Next\Text.lua

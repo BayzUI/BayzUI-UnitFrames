@@ -11,6 +11,7 @@ local SLASH = { "/bzuf", "/유닛프레임", "/bayzuiunitframes" }
 local LANG_USAGE = "/bzuf lang auto | ko | en | de | fr | es | ru | cn | tw"
 local WORDS = {
     ready = "ready", ["준비표"] = "ready",
+    prepull = "prepull", ["출격"] = "prepull", ["출격체크"] = "prepull",
     unlock = "unlock", move = "unlock", ["이동"] = "unlock",
     lock = "lock", ["잠금"] = "lock",
     test = "test", ["테스트"] = "test",
@@ -47,6 +48,8 @@ function Commands.Run(text)
     local word = WORDS[text]
     if word == "ready" then
         hand("ReadinessWindow", "Toggle")
+    elseif word == "prepull" then
+        hand("ReadinessWindow", "TogglePrePull")
     elseif word == "unlock" then
         Core.SetOption("locked", false)
     elseif word == "lock" then

@@ -10,9 +10,10 @@ local Game, GamePlates, Text = ns.Game, ns.GamePlates, ns.Text
 
 local Plates = Core.Module("Plates", {})
 
-local CAP, PREWARM, PREWARM_INSTANCE, PREWARM_STEP = 40, 20, 28, 2
+local CAP, FRIEND_CAP, PREWARM, PREWARM_INSTANCE, PREWARM_STEP = 40, 120, 20, 28, 2
 local LOOK_DELAY, TEND_PERIOD, TEND_BATCH = 0.3, 0.5, 8
-Plates.CAP, Plates.PREWARM, Plates.PREWARM_INSTANCE = CAP, PREWARM, PREWARM_INSTANCE
+local BLANK_RETRIES, BLANK_FIRST, BLANK_PERIOD = 8, 0.25, 0.5
+Plates.CAP, Plates.FRIEND_CAP, Plates.PREWARM, Plates.PREWARM_INSTANCE = CAP, FRIEND_CAP, PREWARM, PREWARM_INSTANCE
 
 local Looks, Quests
 local started, blocked, warned = false, false, false
@@ -47,6 +48,31 @@ end
 local onEnemyEvent, onFriendEvent
 local lookAt, lookSerial, lookSecond = {}, {}, {}
 local recheck = {}
+local blanks, blankList, retryingBlank = {}, {}, nil
+local runBlanks
+
+local function clearBlank(token)
+    if blanks[token] == nil then return end
+    blanks[token] = nil
+    if not next(blanks) then Core.Cancel("Plates.blank") end
+end
+
+local function clearAllBlanks()
+    for token in pairs(blanks) do blanks[token] = nil end
+    Core.Cancel("Plates.blank")
+end
+
+local function deferBlank(token, left)
+    local nextLeft = left or BLANK_RETRIES
+    if nextLeft <= 0 then
+        clearBlank(token)
+        return
+    end
+    blanks[token] = nextLeft
+    if not Core.Waiting("Plates.blank") then
+        Core.After(left == nil and BLANK_FIRST or BLANK_PERIOD, "Plates.blank", runBlanks)
+    end
+end
 
 local function listen(token, events, fn)
     for i = 1, #events do Core.OnUnit(token, events[i], fn) end
@@ -145,6 +171,12 @@ local function sweepStale()
         release(releasing[i])
         releasing[i] = nil
     end
+    for token in pairs(blanks) do
+        if not GamePlates.PlateOf(token) or Game.Exists(token) == false then
+            blanks[token] = nil
+        end
+    end
+    if not next(blanks) then Core.Cancel("Plates.blank") end
 end
 
 local function say()
@@ -156,6 +188,7 @@ local function giveUp()
     blocked = true
     releaseAll(enemies)
     releaseAll(friends)
+    clearAllBlanks()
     Core.Cancel("Plates.look")
     Core.Cancel("Plates.retake")
     warmClock:Stop()
@@ -307,15 +340,24 @@ local runRechecks
 local function takeFriend(token, plate, kind)
     local w = remove(friendPool)
     if not w then
-        if friendsMade >= CAP then return end
+        if friendsMade >= FRIEND_CAP then return end
         w = Looks.NewFriend()
         friendsMade = friendsMade + 1
     end
     serial = serial + 1
     w.unit, w.plate, w.kind, w.serial = token, plate, kind, serial
+    Looks.Friend(w)
+    if w.nameBlank then
+        Looks.Clear(w)
+        w.kind = nil
+        pooled(w, friendPool)
+        deferBlank(token, retryingBlank)
+        return
+    end
 
     if not GamePlates.Hold(w.frame, plate, Core.Option("plateScale"))
         or not GamePlates.Fade(plate, w.frame, alphaOf) then
+        Looks.Clear(w)
         GamePlates.Restore(plate)
         w.kind = nil
         pooled(w, friendPool)
@@ -326,7 +368,6 @@ local function takeFriend(token, plate, kind)
     listen(token, Looks.FRIEND_EVENTS, onFriendEvent)
     w.barEvents = Core.Option("friendlyPlates") == "bar"
     if w.barEvents then listen(token, Looks.FRIEND_BAR_EVENTS, onFriendEvent) end
-    Looks.Friend(w)
     if Game.Same(token, "target") == true then targetWidget = w end
     w.frame:Show()
     lookLater(w)
@@ -338,6 +379,7 @@ end
 take = function(token, second)
     if type(token) ~= "string" then return end
     release(token)
+    if not retryingBlank then clearBlank(token) end
     if blocked or not started then return end
     local plate = GamePlates.PlateOf(token)
     if not plate then
@@ -364,6 +406,7 @@ take = function(token, second)
         recheck[token] = 0
         Core.Next("Plates.recheck", runRechecks)
     end
+    if not enemies[token] and not friends[token] then GamePlates.Restore(plate) end
     if Quests then Quests.Place(token) end
 end
 
@@ -388,8 +431,38 @@ runRechecks = function()
             if not enemies[token] and not friends[token] then retake(token, true) end
         else
             local w = friends[token]
-            if w and w.serial == wanted and Game.CanAttack(token) == true then retake(token) end
+            if w and w.serial == wanted then
+                if Game.CanAttack(token) == true then
+                    retake(token)
+                else
+                    local kind = GamePlates.Kind(token)
+                    if kind and kind ~= w.kind then retake(token) end
+                end
+            end
         end
+    end
+end
+
+runBlanks = function()
+    local n = 0
+    for token in pairs(blanks) do
+        n = n + 1
+        blankList[n] = token
+    end
+    for i = 1, n do
+        local token = blankList[i]
+        blankList[i] = nil
+        local left = blanks[token]
+        blanks[token] = nil
+        if left and not blocked and started and not enemies[token] and not friends[token]
+            and GamePlates.PlateOf(token) and Game.Exists(token) ~= false then
+            retryingBlank = left - 1
+            take(token)
+            retryingBlank = nil
+        end
+    end
+    if next(blanks) and not Core.Waiting("Plates.blank") then
+        Core.After(BLANK_PERIOD, "Plates.blank", runBlanks)
     end
 end
 
@@ -416,6 +489,7 @@ function Plates.Retake()
     if not started then return end
     releaseAll(enemies)
     releaseAll(friends)
+    clearAllBlanks()
     GamePlates.Each(takeFree)
 end
 
@@ -573,6 +647,7 @@ end
 local function onRemoved(_, token)
     token = plainText(token)
     if not token then return end
+    clearBlank(token)
     release(token)
     local plate = GamePlates.PlateOf(token)
     if plate and cameFor[plate] == token then cameFor[plate] = nil end
@@ -583,7 +658,10 @@ end
 
 local function onForbidden(_, token)
     token = plainText(token)
-    if token then release(token) end
+    if token then
+        clearBlank(token)
+        release(token)
+    end
     if attached > 0 then sweepStale() end
 end
 
@@ -803,6 +881,7 @@ function Plates.Describe(unit)
         enemies = enemyCount, enemyRanks = ranks, friends = friendCount, friendKinds = kindCount,
         friendsPooled = #friendPool, friendsMade = friendsMade, made = #made, pooled = #enemyPool,
         withDebuffRow = rows, waitingForRow = #made - rows, blocked = blocked, cap = CAP,
+        friendCap = FRIEND_CAP,
         overlapSetting = started and overlapSetting() or nil,
     }
 end

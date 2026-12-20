@@ -47,6 +47,11 @@ end
 Paint.Gradient = gradient
 
 local function outline(fontString)
+    local bzLook = ns.BzLook or rawget(_G, "BayzUILook")
+    if type(bzLook) == "table" and type(bzLook.Text) == "function" then
+        bzLook.Text(fontString, "outline")
+        return
+    end
     if type(Look) == "table" and type(Look.Text) == "function" then
         Look.Text(fontString, "outline")
         return
@@ -827,6 +832,7 @@ local function buildMarks(view, content)
 end
 
 local function markTarget(view, own, unit)
+    if not own or not own.target then return end
     local on = Game.RaidMark(own.target, unit) and true or false
     if on == own.targetOn then return end
     own.targetOn = on
@@ -835,6 +841,7 @@ local function markTarget(view, own, unit)
 end
 
 local function markLeader(own, unit)
+    if not own or not own.leader then return end
     local leads = GameGroup.IsLeader(unit)
     if leads == nil or leads == own.leaderOn then return end
     own.leaderOn = leads
@@ -928,14 +935,15 @@ end
 
 local function dropMarks(view)
     local own = view.parts.marks
+    if not own then return end
     if own.leaderOn then
         own.leaderOn = false
-        own.leader:Hide()
+        if own.leader then own.leader:Hide() end
     end
     own.ready, own.round = nil, nil
     if own.centreOn then
         own.centreOn = nil
-        own.centre:Hide()
+        if own.centre then own.centre:Hide() end
     end
 end
 
@@ -1331,7 +1339,6 @@ View.Part("targetRange", {
     paint = paintTargetRange,
 })
 
-local savedFfxDeath
 local function applyBrightGhost()
     local on = Core.Option("brightGhost") == true
     local infoFn = C_CVar and C_CVar.GetCVarInfo
@@ -1342,16 +1349,33 @@ local function applyBrightGhost()
         local ok, val = pcall(infoFn, "ffxDeath")
         if not ok or val == nil then return end
     end
+    local db = Core.db
+    local cvars = type(db) == "table" and type(db.cvars) == "table" and db.cvars or nil
     if on then
-        if savedFfxDeath == nil and type(getFn) == "function" then
+        if cvars and cvars.ffxDeath == nil and type(getFn) == "function" then
             local ok, cur = pcall(getFn, "ffxDeath")
-            if ok and cur ~= nil then savedFfxDeath = tostring(cur) end
+            if ok and cur ~= nil then
+                cvars.ffxDeath = { orig = tostring(cur), ours = "0" }
+            end
         end
-        Core.AfterCombat("uf.brightGhost", function() pcall(setFn, "ffxDeath", "0") end)
-    elseif savedFfxDeath ~= nil then
-        local prev = savedFfxDeath
-        savedFfxDeath = nil
-        Core.AfterCombat("uf.brightGhost", function() pcall(setFn, "ffxDeath", prev) end)
+        Core.AfterCombat("uf.brightGhost", function()
+            if Core.Option("brightGhost") ~= true then return end
+            pcall(setFn, "ffxDeath", "0")
+        end)
+    elseif cvars and cvars.ffxDeath ~= nil then
+        local rec = cvars.ffxDeath
+        local prev = type(rec) == "table" and rec.orig or (type(rec) == "string" and rec or nil)
+        if prev ~= nil then
+            Core.AfterCombat("uf.brightGhost", function()
+                if Core.Option("brightGhost") == true then return end
+                local ok = pcall(setFn, "ffxDeath", prev)
+                if ok and Core.db and type(Core.db.cvars) == "table" then
+                    Core.db.cvars.ffxDeath = nil
+                end
+            end)
+        else
+            cvars.ffxDeath = nil
+        end
     end
 end
 
@@ -1371,6 +1395,10 @@ local function applyCursorRing()
         tex:SetAllPoints()
         tex:SetTexture("Interface\\Minimap\\MiniMap-TrackingBorder")
         tex:SetVertexColor(0.95, 0.78, 0.32, 0.75)
+        local lastX, lastY, lastScale
+        f:SetScript("OnShow", function()
+            lastX, lastY, lastScale = nil, nil, nil
+        end)
         f:SetScript("OnUpdate", function(self)
             local getPos = rawget(_G, "GetCursorPosition")
             if type(getPos) ~= "function" then return end
@@ -1378,6 +1406,8 @@ local function applyCursorRing()
             if not ok or type(cx) ~= "number" or type(cy) ~= "number" then return end
             local scale = (UIParent and UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()) or 1
             if scale <= 0 then scale = 1 end
+            if cx == lastX and cy == lastY and scale == lastScale then return end
+            lastX, lastY, lastScale = cx, cy, scale
             self:ClearAllPoints()
             self:SetPoint("CENTER", UIParent, "BOTTOMLEFT", cx / scale, cy / scale)
         end)
@@ -1420,7 +1450,7 @@ function Paint.CollectThreat(targetUnit)
                     local val = plainNum(threatVal) or 0
                     if pct and pct > 0 then
                         local name = Game.Name(u) or u
-                        local _, classFile = Game.Class(u)
+                        local classFile = Game.Class(u)
                         rows[#rows + 1] = {
                             unit = u,
                             name = name,
@@ -1443,29 +1473,73 @@ function Paint.CollectThreat(targetUnit)
     return rows
 end
 
+local THREAT_ANCHORS = {
+    TOPLEFT = true, TOP = true, TOPRIGHT = true, LEFT = true, CENTER = true,
+    RIGHT = true, BOTTOMLEFT = true, BOTTOM = true, BOTTOMRIGHT = true,
+}
+
+local function restoreThreatPos(f)
+    if not f then return end
+    local db = Core.db
+    local pos = type(db) == "table" and db.threatMeterPos or nil
+    f:ClearAllPoints()
+    if type(pos) == "table" and THREAT_ANCHORS[pos[1]] and THREAT_ANCHORS[pos[2]]
+        and plainNum(pos[3]) and plainNum(pos[4]) then
+        f:SetPoint(pos[1], UIParent, pos[2], pos[3], pos[4])
+    else
+        f:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -24, 180)
+    end
+end
+
+local function saveThreatPos(f)
+    if not f then return end
+    if f.SetUserPlaced then pcall(f.SetUserPlaced, f, false) end
+    local db = Core.db
+    if type(db) ~= "table" then return end
+    local ok, pt, _, relPt, x, y = pcall(f.GetPoint, f, 1)
+    if not ok or not THREAT_ANCHORS[pt] then return end
+    local nx, ny = plainNum(x), plainNum(y)
+    if not (nx and ny) then return end
+    local rp = THREAT_ANCHORS[relPt] and relPt or pt
+    db.threatMeterPos = { pt, rp, floor(nx + 0.5), floor(ny + 0.5) }
+end
+
 local function ensureThreatMeter()
     if threatFrame then return threatFrame end
     local f = CreateFrame("Frame", "BayzUIUF_ThreatMeter", UIParent)
     f:SetSize(216, 26 + THREAT_ROWS * 18 + 6)
-    f:SetPoint("BOTTOMRIGHT", UIParent, "BOTTOMRIGHT", -24, 180)
+    restoreThreatPos(f)
     f:SetFrameStrata("MEDIUM")
     f:SetClampedToScreen(true)
     f:SetMovable(true)
     f:EnableMouse(true)
     f:RegisterForDrag("LeftButton")
     f:SetScript("OnDragStart", function(self) if not Core.InCombat() then self:StartMoving() end end)
-    f:SetScript("OnDragStop", function(self) self:StopMovingOrSizing() end)
-    local bg = f:CreateTexture(nil, "BACKGROUND")
-    bg:SetAllPoints()
-    bg:SetColorTexture(0.055, 0.068, 0.098, 0.88)
-    local top = f:CreateTexture(nil, "BORDER")
-    top:SetPoint("TOPLEFT", 0, 0)
-    top:SetPoint("TOPRIGHT", 0, 0)
+    f:SetScript("OnDragStop", function(self)
+        self:StopMovingOrSizing()
+        saveThreatPos(self)
+    end)
+    f:SetScript("OnShow", function(self) restoreThreatPos(self) end)
+    local bzLook = ns.BzLook or rawget(_G, "BayzUILook")
+    if type(bzLook) == "table" and type(bzLook.Panel) == "function" then
+        f.panel = bzLook.Panel(f, "window")
+    else
+        local bg = f:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints()
+        bg:SetColorTexture(0.055, 0.068, 0.098, 0.90)
+    end
+    if type(bzLook) == "table" and type(bzLook.WindowRim) == "function" then
+        f.rim = bzLook.WindowRim(f, { 0.95, 0.62, 0.25 })
+    end
+    local top = f:CreateTexture(nil, "ARTWORK")
+    top:SetPoint("TOPLEFT", 1, -1)
+    top:SetPoint("TOPRIGHT", -1, -1)
     top:SetHeight(2)
-    top:SetColorTexture(0.95, 0.62, 0.25, 0.9)
+    top:SetColorTexture(0.95, 0.62, 0.25, 0.95)
     f.title = f:CreateFontString(nil, "OVERLAY", "GameFontNormalSmall")
-    f.title:SetPoint("TOPLEFT", 8, -5)
+    f.title:SetPoint("TOPLEFT", 8, -6)
     f.title:SetTextColor(0.96, 0.80, 0.42)
+    outline(f.title)
     local isKo = (ns.Text and ns.Text.Language and ns.Text.Language() == "koKR") or (GetLocale and GetLocale() == "koKR")
     f.title:SetText(isKo and "위협 수준 (110%/130%)" or "Threat (110%/130%)")
     f.rows = {}
@@ -1473,18 +1547,26 @@ local function ensureThreatMeter()
         local bar = CreateFrame("StatusBar", nil, f)
         bar:SetSize(204, 16)
         bar:SetPoint("TOPLEFT", 6, -22 - (i - 1) * 18)
-        bar:SetStatusBarTexture(Core.BAR)
+        if type(bzLook) == "table" and type(bzLook.Fill) == "function" then
+            bzLook.Fill(bar)
+        elseif type(Look) == "table" and type(Look.Fill) == "function" then
+            Look.Fill(bar)
+        else
+            bar:SetStatusBarTexture(Core.BAR)
+        end
         bar:SetMinMaxValues(0, 100)
         local bbg = bar:CreateTexture(nil, "BACKGROUND")
         bbg:SetAllPoints()
-        bbg:SetColorTexture(0.08, 0.10, 0.14, 0.8)
+        bbg:SetColorTexture(0.08, 0.10, 0.14, 0.85)
         bar.left = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         bar.left:SetPoint("LEFT", 4, 0)
         bar.left:SetWidth(138)
         bar.left:SetJustifyH("LEFT")
+        outline(bar.left)
         bar.right = bar:CreateFontString(nil, "OVERLAY", "GameFontHighlightSmall")
         bar.right:SetPoint("RIGHT", -4, 0)
         bar.right:SetJustifyH("RIGHT")
+        outline(bar.right)
         bar:Hide()
         f.rows[i] = bar
     end
@@ -1493,13 +1575,54 @@ local function ensureThreatMeter()
     return f
 end
 
-local function refreshThreatMeter()
+local threatWatching = false
+local THREAT_EVENTS = {
+    "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
+    "PLAYER_TARGET_CHANGED", "UNIT_THREAT_LIST_UPDATE",
+    "UNIT_THREAT_SITUATION_UPDATE", "GROUP_ROSTER_UPDATE",
+}
+local refreshThreatMeter
+
+local function tickThreatMeter()
+    refreshThreatMeter(false)
+end
+
+local function syncThreatClock(needPoll)
+    local want = Core.Option("threatMeter") == true
+        and (needPoll == true or Core.InCombat() or Game.InCombat("player") == true)
+    if want then
+        if not threatClock then
+            threatClock = Core.Clock("uf.threatMeter", 0.35, tickThreatMeter)
+        end
+        threatClock:Start()
+    elseif threatClock then
+        threatClock:Stop()
+    end
+end
+
+local function onThreatWake(event)
+    refreshThreatMeter(event == "PLAYER_REGEN_DISABLED")
+end
+
+local function setThreatWatch(on)
+    if on == threatWatching then return end
+    threatWatching = on
+    local fn = on and Core.On or Core.Off
+    for i = 1, #THREAT_EVENTS do
+        fn(THREAT_EVENTS[i], onThreatWake)
+    end
+end
+
+refreshThreatMeter = function(enteringCombat)
     if Core.Option("threatMeter") ~= true then
+        if threatClock then threatClock:Stop() end
         if threatFrame then threatFrame:Hide() end
         return
     end
     local rows = Paint.CollectThreat("target")
-    if #rows == 0 then
+    local hasRows = #rows > 0
+    syncThreatClock(hasRows or enteringCombat == true)
+    if not hasRows then
         if threatFrame then threatFrame:Hide() end
         return
     end
@@ -1532,12 +1655,10 @@ end
 
 local function applyThreatMeterOption()
     if Core.Option("threatMeter") == true then
-        if not threatClock then
-            threatClock = Core.Clock("uf.threatMeter", 0.35, refreshThreatMeter)
-        end
-        threatClock:Start()
-        refreshThreatMeter()
+        setThreatWatch(true)
+        refreshThreatMeter(false)
     else
+        setThreatWatch(false)
         if threatClock then threatClock:Stop() end
         if threatFrame then threatFrame:Hide() end
     end
@@ -1657,6 +1778,13 @@ function Paint.Start()
     applyBrightGhost()
     applyCursorRing()
     applyThreatMeterOption()
+    if threatFrame then restoreThreatPos(threatFrame) end
+    if ns.Skeleton and ns.Skeleton.ResetSpots and type(hooksecurefunc) == "function" then
+        hooksecurefunc(ns.Skeleton, "ResetSpots", function()
+            if Core.db then Core.db.threatMeterPos = nil end
+            if threatFrame then restoreThreatPos(threatFrame) end
+        end)
+    end
     Text.OnLanguage(onLanguage)
 
     Core.On("RAID_TARGET_UPDATE", onRaidTarget)

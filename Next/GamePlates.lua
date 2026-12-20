@@ -297,10 +297,33 @@ local function unmute(part)
     end
 end
 
+local ALPHA_MIN = 0.05
+
+local function restoreAlpha(value)
+    return (type(value) == "number" and value > ALPHA_MIN) and value or 1
+end
+
 local function onPartAlpha(frame, s_alpha)
     if fading or faded[frame] == nil then return end
+    if untouchable(frame) then
+        faded[frame], owner[frame] = nil, nil
+        return
+    end
+    local plate = owner[frame]
+    local rec = plate and records[plate] or nil
+    if not rec or not rec.faded or untouchable(plate) then
+        faded[frame], owner[frame] = nil, nil
+        unmute(frame)
+        return
+    end
+    local parent = plain(try(frame.GetParent, frame))
+    if parent ~= nil and parent ~= plate and plate.UnitFrame ~= frame then
+        faded[frame], owner[frame] = nil, nil
+        unmute(frame)
+        return
+    end
     local alpha = number(s_alpha)
-    if alpha then faded[frame] = alpha end
+    if alpha and alpha > ALPHA_MIN then faded[frame] = alpha end
     if alpha == 0 then return end
     fading = true
     pass("SetAlpha", frame, 0)
@@ -312,7 +335,7 @@ local function fadePart(plate, part, keepMouse, alphaOf)
     owner[part] = plate
     if faded[part] == nil then
         local before = alphaOf and number(alphaOf(part, false)) or nil
-        faded[part] = before or 1
+        faded[part] = restoreAlpha(before)
         if not mutedOf[part] then mutedOf[part] = {} end
     end
     if not watched[part] and type(hook) == "function" and pcall(hook, part, "SetAlpha", onPartAlpha) then
@@ -331,7 +354,7 @@ local function restorePart(part)
     if before == nil then return true end
     faded[part] = nil
     if untouchable(part) then return false end
-    local ok = pass("SetAlpha", part, before)
+    local ok = pass("SetAlpha", part, restoreAlpha(before))
     unmute(part)
     return ok
 end
@@ -399,17 +422,22 @@ function GamePlates.Fade(plate, ours, alphaOf)
 end
 
 function GamePlates.Restore(plate)
-    local rec = records[plate]
-    if not rec then return true end
-    rec.faded = false
     local all = true
-    local parts = rec.parts
-    for i = #parts, 1, -1 do
-        local part = parts[i]
-        parts[i] = nil
-        if owner[part] == plate and not restorePart(part) then all = false end
+    local rec = records[plate]
+    if rec then
+        rec.faded = false
+        local parts = rec.parts
+        for i = #parts, 1, -1 do
+            local part = parts[i]
+            parts[i] = nil
+            if owner[part] == plate and not restorePart(part) then all = false end
+        end
+        rec.unitFrame, rec.count = nil, -1
     end
-    rec.unitFrame, rec.count = nil, -1
+    if not untouchable(plate) then
+        local unitFrame = plate.UnitFrame
+        if type(unitFrame) == "table" and faded[unitFrame] ~= nil and not restorePart(unitFrame) then all = false end
+    end
     return all
 end
 

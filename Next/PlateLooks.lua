@@ -1,6 +1,6 @@
 local ADDON, ns = ...
 
-local type, pairs, rawget = type, pairs, rawget
+local type, pairs, next, rawget = type, pairs, next, rawget
 local floor, max, format, lower = math.floor, math.max, string.format, string.lower
 local CreateFrame = CreateFrame
 
@@ -154,6 +154,38 @@ function PlateLooks.Mend(w)
     return w.cast ~= nil and w.row ~= nil
 end
 
+local UNKNOWN_KR = "\236\149\140 \236\136\152 \236\151\134\236\157\140"
+local NAME_LOOKS, NAME_FIRST, NAME_PERIOD = 8, 0.25, 0.5
+local nameWaits, nameWaiting = {}, {}
+local nameLook
+
+local function isUnknownName(plainName)
+    if type(plainName) ~= "string" then return false end
+    if plainName == "" or plainName == "Unknown" or plainName == UNKNOWN_KR then return true end
+    local obj = rawget(_G, "UNKNOWNOBJECT")
+    if type(obj) == "string" and obj ~= "" and plainName == obj then return true end
+    local unk = rawget(_G, "UNKNOWN")
+    if type(unk) == "string" and unk ~= "" and plainName == unk then return true end
+    return false
+end
+
+local function markNamePending(w, pending)
+    w.namePending = pending == true
+    if not pending then
+        w.nameRetries = nil
+        if nameWaits[w] ~= nil then
+            nameWaits[w] = nil
+            if not next(nameWaits) then Core.Cancel("PlateLooks.name") end
+        end
+        return
+    end
+    if nameWaits[w] ~= nil or (w.serial ~= nil and w.nameAsked == w.serial) then return end
+    w.nameAsked = w.serial
+    w.nameRetries = 0
+    nameWaits[w] = NAME_LOOKS
+    if not Core.Waiting("PlateLooks.name") then Core.After(NAME_FIRST, "PlateLooks.name", nameLook) end
+end
+
 function PlateLooks.EnemyName(w)
     local unit = w.unit
     local rank = Core.Option("plateClassification") and Game.Rank(unit) or false
@@ -168,12 +200,17 @@ function PlateLooks.EnemyName(w)
     end
     local before, after
     if rank then before, after = around(rank, w.markSize) end
+    local written
     if before then
-        Game.WriteName(w.name, unit, before, after)
+        written = Game.WriteName(w.name, unit, before, after)
     else
-        Game.WriteName(w.name, unit)
+        written = Game.WriteName(w.name, unit)
     end
     Game.WriteLevel(w.level, unit, false, not before)
+    local plainName = Game.Name(unit)
+    local blank = (not written) or plainName == ""
+    w.nameBlank = blank
+    markNamePending(w, blank or isUnknownName(plainName))
 end
 
 local THREAT = { { 1.0, 0.85, 0.2 }, { 1.0, 0.5, 0.1 }, { 0.95, 0.15, 0.15 } }
@@ -547,7 +584,12 @@ function PlateLooks.FriendSub(w)
     if w.kind == "player" then
         if Core.Option("plateFriendlyGuild") then
             shown = GamePlates.WriteGuild(sub, w.unit)
-            if not shown and w.guildAsked ~= w.serial then
+            if shown then
+                if waits[w] ~= nil then
+                    waits[w] = nil
+                    if not next(waits) then Core.Cancel("PlateLooks.guild") end
+                end
+            elseif w.guildAsked ~= w.serial then
                 waits[w], w.guildAsked = GUILD_LOOKS, w.serial
                 if not Core.Waiting("PlateLooks.guild") then Core.After(1, "PlateLooks.guild", guildLook) end
             end
@@ -568,23 +610,25 @@ end
 
 function PlateLooks.FriendName(w)
     local unit, name, bar = w.unit, w.name, w.health
+    local plainName = Game.Name(unit)
     local prefix
     if w.kind == "player" then
         local gf = rawget(_G, "BayzUI_GroupFinder")
         if type(gf) == "table" and type(gf.GetPlayerNote) == "function" then
-            local plainName = Game.Name(unit)
             local note = plainName and gf.GetPlayerNote(plainName) or nil
             if type(note) == "table" then
                 prefix = note.kind == "ignore" and "|cffff4444[!]|r " or "|cffffc244[!]|r "
             end
         end
     end
-    Game.WriteName(name, unit, prefix)
+    local written = Game.WriteName(name, unit, prefix)
     local barToo = Core.Option("friendlyPlates") == "bar"
+    local classPending = false
     if w.kind == "player" then
         if Game.ClassColor(name, "SetTextColor", unit) then
             if barToo then Game.ClassColor(bar, "SetStatusBarColor", unit) end
         else
+            classPending = true
             name:SetTextColor(1, 1, 1)
             if barToo then bar:SetStatusBarColor(1, 1, 1) end
         end
@@ -594,6 +638,9 @@ function PlateLooks.FriendName(w)
         name:SetTextColor(0.3, 0.9, 0.3)
         if barToo then bar:SetStatusBarColor(0.3, 0.9, 0.3) end
     end
+    local blank = (not written) or plainName == ""
+    w.nameBlank = blank
+    markNamePending(w, blank or isUnknownName(plainName) or classPending)
 end
 
 function PlateLooks.FriendHealth(w)
@@ -604,6 +651,41 @@ local function friendLook(w)
     PlateLooks.FriendIcon(w)
     PlateLooks.FriendName(w)
     PlateLooks.FriendSub(w)
+end
+
+nameLook = function()
+    local n = 0
+    for w in pairs(nameWaits) do
+        n = n + 1
+        nameWaiting[n] = w
+    end
+    local more = false
+    for i = 1, n do
+        local w = nameWaiting[i]
+        nameWaiting[i] = nil
+        local left = nameWaits[w]
+        if not left or not w.unit or Game.Exists(w.unit) == false
+            or (w.serial ~= nil and w.serial ~= w.nameAsked) then
+            nameWaits[w] = nil
+        else
+            w.nameRetries = (w.nameRetries or 0) + 1
+            if w.kind then
+                friendLook(w)
+            else
+                PlateLooks.EnemyName(w)
+                PlateLooks.EnemyColor(w)
+            end
+            if not w.namePending or left <= 1 then
+                nameWaits[w] = nil
+            else
+                nameWaits[w] = left - 1
+                more = true
+            end
+        end
+    end
+    if more and not Core.Waiting("PlateLooks.name") then
+        Core.After(NAME_PERIOD, "PlateLooks.name", nameLook)
+    end
 end
 
 function PlateLooks.Friend(w)
@@ -628,5 +710,13 @@ function PlateLooks.Clear(w)
     if w.cast then w.cast:SetUnit(nil) end
     if w.row then w.row:SetUnit(nil) end
     w.colorKey = nil
-    waits[w] = nil
+    w.namePending, w.nameBlank, w.nameRetries, w.nameAsked = nil, nil, nil, nil
+    if waits[w] ~= nil then
+        waits[w] = nil
+        if not next(waits) then Core.Cancel("PlateLooks.guild") end
+    end
+    if nameWaits[w] ~= nil then
+        nameWaits[w] = nil
+        if not next(nameWaits) then Core.Cancel("PlateLooks.name") end
+    end
 end

@@ -16,11 +16,12 @@ local STRATA, LEVEL, MOVER_LEVEL = "MEDIUM", 60, 80
 local PLAYER_VIEW = "preview.player"
 
 local BAR = {
-    { "choice", "alone", "previewAlone" }, { "choice", "party", "party" }, { "choice", "raid", "previewRaid" },
-    { "mode", "placement", "modePlacement" }, { "mode", "test", "modeTest" },
-    { "close", false, "lock" },
+    { "choice", "alone", "previewAlone", 76 }, { "choice", "party", "party", 76 }, { "choice", "raid", "previewRaid", 88 },
+    { "mode", "placement", "modePlacement", 86 }, { "mode", "test", "modeTest", 82 },
+    { "util", "settings", "barSettings", 76 }, { "util", "ready", "barReady", 78 }, { "util", "reset", "barReset", 76 },
+    { "close", false, "lock", 82 },
 }
-local BAR_TOP, BAR_PAD, BAR_GAP, BAR_SPLIT, BAR_EDGE, BUTTON_W, BUTTON_H = 30, 8, 6, 14, 8, 104, 22
+local BAR_TOP, BAR_PAD, BAR_GAP, BAR_SPLIT, BAR_EDGE, BUTTON_W, BUTTON_H = 30, 8, 6, 12, 8, 84, 22
 local STEP = 0.05
 local WHEEL = { "CTRL-MOUSEWHEELUP", "CTRL-MOUSEWHEELDOWN" }
 local QUICK_BUTTON = "BayzUIUnitFramesQuickSize"
@@ -50,14 +51,22 @@ local READY_EVERY, READY_STAYS, READY_PARTS = 20, 8, 4
 
 if ns.Text then
     ns.Text.Add({
-        koKR = { previewAlone = "혼자", previewRaid = "공격대 40명", modePlacement = "배치", modeTest = "테스트" },
-        enUS = { previewAlone = "Alone", previewRaid = "Raid 40", modePlacement = "Placement", modeTest = "Test" },
-        deDE = { previewAlone = "Allein", previewRaid = "Schlachtzug 40", modePlacement = "Anordnen", modeTest = "Test" },
-        frFR = { previewAlone = "Seul", previewRaid = "Raid 40", modePlacement = "Placement", modeTest = "Test" },
-        esES = { previewAlone = "Solo", previewRaid = "Banda 40", modePlacement = "Colocar", modeTest = "Prueba" },
-        ruRU = { previewAlone = "Один", previewRaid = "Рейд 40", modePlacement = "Размещение", modeTest = "Тест" },
-        zhCN = { previewAlone = "单人", previewRaid = "团队 40 人", modePlacement = "布局", modeTest = "测试" },
-        zhTW = { previewAlone = "單人", previewRaid = "團隊 40 人", modePlacement = "配置", modeTest = "測試" },
+        koKR = { previewAlone = "혼자", previewRaid = "공격대 40명", modePlacement = "배치", modeTest = "테스트",
+                 barSettings = "설정", barReady = "출격 체크", barReset = "초기화" },
+        enUS = { previewAlone = "Alone", previewRaid = "Raid 40", modePlacement = "Placement", modeTest = "Test",
+                 barSettings = "Settings", barReady = "Pre-Pull", barReset = "Reset" },
+        deDE = { previewAlone = "Allein", previewRaid = "Schlachtzug 40", modePlacement = "Anordnen", modeTest = "Test",
+                 barSettings = "Optionen", barReady = "Pre-Pull", barReset = "Reset" },
+        frFR = { previewAlone = "Seul", previewRaid = "Raid 40", modePlacement = "Placement", modeTest = "Test",
+                 barSettings = "Options", barReady = "Pré-pull", barReset = "Réinit." },
+        esES = { previewAlone = "Solo", previewRaid = "Banda 40", modePlacement = "Colocar", modeTest = "Prueba",
+                 barSettings = "Opciones", barReady = "Pre-pull", barReset = "Reiniciar" },
+        ruRU = { previewAlone = "Один", previewRaid = "Рейд 40", modePlacement = "Размещение", modeTest = "Тест",
+                 barSettings = "Опции", barReady = "Чек-лист", barReset = "Сброс" },
+        zhCN = { previewAlone = "单人", previewRaid = "团队 40 人", modePlacement = "布局", modeTest = "测试",
+                 barSettings = "设置", barReady = "出击检查", barReset = "重置" },
+        zhTW = { previewAlone = "單人", previewRaid = "團隊 40 人", modePlacement = "配置", modeTest = "測試",
+                 barSettings = "設定", barReady = "出擊檢查", barReset = "重置" },
     })
 end
 
@@ -586,7 +595,10 @@ local function labelBar()
         local entry, button = BAR[i], barButtons[i]
         button:SetLabel(Text.Get(entry[3]))
         if BayzUILook and BayzUILook.ControlIcon then
-            local key = entry[2] == "placement" and "move" or entry[1] == "close" and "lock"
+            local key = entry[2] == "placement" and "move"
+                or entry[2] == "settings" and "settings"
+                or entry[2] == "reset" and "reset"
+                or entry[1] == "close" and "lock"
             if key then BayzUILook.ControlIcon(button, key, 14, button.label) end
         end
         if entry[1] == "choice" then
@@ -620,6 +632,18 @@ local function press(button)
         else
             Core.SetOption("locked", false)
         end
+    elseif entry[1] == "util" then
+        if entry[2] == "settings" then
+            if ns.Options and ns.Options.Toggle then ns.Options.Toggle() end
+        elseif entry[2] == "ready" then
+            if ns.ReadinessWindow and ns.ReadinessWindow.TogglePrePull then ns.ReadinessWindow.TogglePrePull() end
+        elseif entry[2] == "reset" then
+            if Core.InCombat() then
+                Core.NoteAfterCombat()
+            elseif Skeleton and Skeleton.ResetSpots then
+                Skeleton.ResetSpots()
+            end
+        end
     elseif mode == "test" then
         Arrange.Test(false)
     else
@@ -641,12 +665,16 @@ local function buildBar()
     bar = CreateFrame("Frame", nil, UIParent)
     bar:Hide()
     bar:SetFrameStrata("HIGH")
+    bar:SetClampedToScreen(true)
     bar:EnableMouse(true)
     Widgets.Surface(bar, "window")
+    local bzLook = ns.BzLook or rawget(_G, "BayzUILook")
+    if type(bzLook) == "table" and type(bzLook.WindowRim) == "function" then bzLook.WindowRim(bar) end
     local x = BAR_PAD
     for i = 1, #BAR do
         if i > 1 then x = x + (BAR[i][1] == BAR[i - 1][1] and BAR_GAP or BAR_SPLIT) end
-        local button = Widgets.Button(bar, BUTTON_W, BUTTON_H)
+        local bw = BAR[i][4] or BUTTON_W
+        local button = Widgets.Button(bar, bw, BUTTON_H)
         button:SetPoint("LEFT", bar, "LEFT", x, 0)
         button:SetScript("OnClick", press)
         if BayzUILook and BayzUILook.HideWidgetTip then
@@ -655,7 +683,7 @@ local function buildBar()
             button:HookScript("OnHide", BayzUILook.HideWidgetTip)
         end
         barButtons[i], entryOf[button] = button, BAR[i]
-        x = x + BUTTON_W
+        x = x + bw
     end
     barWidth = x + BAR_PAD
     bar:SetSize(barWidth, BUTTON_H + 2 * BAR_PAD)
@@ -697,11 +725,25 @@ local function guard()
     end
 end
 
+local WHEEL_CLEAR_KEY = "Arrange.wheelClear"
+
+local function clearWheelAfterCombat()
+    if not wheel then
+        Skeleton.WheelKeys(false)
+    end
+end
+
 local function setWheel()
     local want = over ~= nil and quickAllowed() and ctrlDown() and not boundByPlayer()
-    if want ~= wheel and Skeleton.WheelKeys(want) then
-        wheel = want
-        guard()
+    if want ~= wheel then
+        if Skeleton.WheelKeys(want) then
+            wheel = want
+            guard()
+        elseif not want then
+            wheel = false
+            Core.AfterCombat(WHEEL_CLEAR_KEY, clearWheelAfterCombat)
+            guard()
+        end
     end
 end
 
@@ -722,7 +764,9 @@ onQuickCombat = function()
     end
     if wheel then
         wheel = false
-        Skeleton.WheelKeys(false)
+        if not Skeleton.WheelKeys(false) then
+            Core.AfterCombat(WHEEL_CLEAR_KEY, clearWheelAfterCombat)
+        end
     end
     guard()
 end

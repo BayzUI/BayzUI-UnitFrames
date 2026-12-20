@@ -141,6 +141,8 @@ local SWITCHES = {
     plateFriendlyGuild = true, plateFriendlyNPCs = true, plateFriendlyPets = true, plateFriendlyIcons = true,
     friendlyHideInstance = false,
     plateOverlap = true,
+    readyAutoPopReadyCheck = true,
+    readyAutoPopInstance = false,
 }
 
 local CHOICES = {
