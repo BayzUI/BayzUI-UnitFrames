@@ -18,6 +18,7 @@ local WORDS = {
     reset = "reset", ["초기화"] = "reset",
     plates = "plates", ["이름표"] = "plates",
     mouse = "mouse", ["마우스"] = "mouse",
+    privacy = "privacy", ["촬영"] = "privacy", ["촬영모드"] = "privacy",
 }
 
 local started = false
@@ -63,6 +64,11 @@ function Commands.Run(text)
         hand("Bridge", "Plates")
     elseif word == "mouse" then
         hand("Bridge", "Mouse")
+    elseif word == "privacy" then
+        local nextOn = Core.Option("privacyEnabled") ~= true
+        Core.SetOption("privacyEnabled", nextOn)
+        local msg = hand("Text", "Get", nextOn and "privacyToggledOn" or "privacyToggledOff")
+        if type(msg) == "string" then Core.Print(msg) end
     elseif find(text, "^lang") then
         local Text = ns.Text
         if type(Text) ~= "table" or type(Text.SetLanguage) ~= "function" then return end

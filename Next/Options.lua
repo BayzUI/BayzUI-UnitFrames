@@ -7,7 +7,7 @@ local CreateFrame, UIParent = CreateFrame, UIParent
 local Core, Text = ns.Core, ns.Text
 local Options = Core.Module("Options", {})
 
-Options.TABS = { "frames", "display", "cast", "auras", "group", "plates", "about" }
+Options.TABS = { "frames", "display", "cast", "auras", "group", "plates", "privacy", "about" }
 
 local WINDOW, POPUP, ENTRY = "BayzUIUnitFramesConfig", "BayzUIUnitFramesDonate", "BayzUIUnitFramesOptionsPanel"
 local ACCENT = { 94 / 255, 198 / 255, 105 / 255 }
@@ -41,7 +41,7 @@ Text.Add({
         tipPrePull = "개인 출격 체크 창(내구도·가방·소모품·마법부여·버프)을 열거나 닫습니다.",
         wordOn = "켬", wordOff = "끔", wordClose = "닫기", languageAuto = "자동",
         tabCast = "시전·자원", tabAuras = "버프·디버프", tabGroup = "파티·공격대", tabPlates = "이름표",
-        tabAbout = "정보",
+        tabPrivacy = "촬영 모드", tabAbout = "정보",
         secGeneral = "일반", secMarks = "표식", secCast = "시전바", secResources = "자원", secKick = "차단 경고",
         secCommands = "명령어",
         optionsHelp = "설정에 마우스를 올리면 설명이 나옵니다. 바꾼 값은 바로 적용되고, 전투 중에 바꿀 수 없는 것은 전투가 끝나면 적용됩니다.",
@@ -118,6 +118,23 @@ Text.Add({
         tip_plateFriendlyNPCs = "아군 NPC의 이름과 칭호를 표시합니다.",
         tip_plateFriendlyPets = "아군 소환수의 이름과 주인을 표시합니다.",
         tip_friendlyHideInstance = "던전과 공격대 안에서는 아군 이름표를 표시하지 않습니다 (게임 설정).",
+        cmdPrivacy = "/bzuf 촬영 · 촬영 모드 켜기·끄기",
+        privacyCmdNote = "보스·몬스터·NPC 이름은 유지됩니다 · 빠른 전환: /bzuf 촬영",
+        tip_privacyEnabled = "촬영·방송 중 플레이어와 소환수 이름을 지어낸 이름으로 바꾸거나 숨깁니다.",
+        tip_privacyPrimary = "캐릭터와 소환수의 주 이름을 원래대로 둘지, 지어낸 이름으로 바꿀지, 숨길지 고릅니다.",
+        tip_privacySecondary = "길드 이름과 소환수 주인 표시를 원래대로 둘지, 바꿀지, 숨길지 고릅니다.",
+        tip_privacySelfName = "내 캐릭터에 쓸 별명을 직접 입력하며, 비우면 일관된 가상 이름이 붙습니다.",
+        tip_privacySelfSub = "내 길드·보조명에 쓸 이름을 직접 입력하며, 비우면 가상 길드 이름이 붙습니다.",
+        tip_privacySelf = "내 캐릭터 프레임과 내 머리 위 이름에 촬영 모드를 적용합니다.",
+        tip_privacyTarget = "대상, 대상의 대상, 주시 대상 프레임의 플레이어 이름에 적용합니다.",
+        tip_privacyParty = "파티 프레임의 파티원 이름에 촬영 모드를 적용합니다.",
+        tip_privacyRaid = "공격대 프레임의 공격대원 이름에 촬영 모드를 적용합니다.",
+        tip_privacyPet = "소환수, 파티 소환수, 공격대 소환수 프레임 이름에 적용합니다.",
+        tip_privacyPlates = "머리 위 이름표와 기본 길드·칭호 표시를 가립니다.",
+        tip_privacyMeters = "실시간 위협 미터기와 준비 확인 창 이름에 적용합니다.",
+        tip_privacyTooltip = "BayzUI 툴팁에 표시되는 플레이어와 길드 이름에 연동합니다.",
+        tip_privacyBuffDispel = "BayzUI 버프·해제 보드의 캐릭터 이름에 연동합니다.",
+        tip_privacyChat = "대화창 발신자 이름을 바꿉니다 (기본 꺼짐).",
     },
     enUS = {
         opt_partyScale = "Party size",
@@ -144,7 +161,7 @@ Text.Add({
         tipPrePull = "Open or close your Pre-Pull checklist (durability, bags, consumables, enchants, buffs).",
         wordOn = "On", wordOff = "Off", wordClose = "Close", languageAuto = "Auto",
         tabCast = "Cast & power", tabAuras = "Buffs & debuffs", tabGroup = "Party & raid", tabPlates = "Nameplates",
-        tabAbout = "About",
+        tabPrivacy = "Recording", tabAbout = "About",
         secGeneral = "General", secMarks = "Marks", secCast = "Cast bars", secResources = "Resources",
         secKick = "Interrupt warning", secCommands = "Commands",
         optionsHelp = "Point at a setting to read what it does. A change applies at once; what cannot change in combat follows when the fight ends.",
@@ -221,6 +238,23 @@ Text.Add({
         tip_plateFriendlyNPCs = "Friendly NPCs show their name and title.",
         tip_plateFriendlyPets = "Pets of friendly players show their name and owner.",
         tip_friendlyHideInstance = "No friendly nameplates inside dungeons and raids (a game setting).",
+        cmdPrivacy = "/bzuf privacy · toggle recording mode",
+        privacyCmdNote = "Bosses, mobs and NPCs keep their names · Toggle: /bzuf privacy",
+        tip_privacyEnabled = "Replaces or hides player and pet names for recording and streaming.",
+        tip_privacyPrimary = "Choose whether primary player and pet names stay, use aliases or hide.",
+        tip_privacySecondary = "Choose whether guild and pet owner lines stay, use aliases or hide.",
+        tip_privacySelfName = "Optional alias for your own character; leave empty for an automatic alias.",
+        tip_privacySelfSub = "Optional alias for your own guild; leave empty for an automatic guild.",
+        tip_privacySelf = "Apply recording mode to your player frame and own floating name.",
+        tip_privacyTarget = "Apply to players on target, target-of-target and focus frames.",
+        tip_privacyParty = "Apply recording mode to party member frames.",
+        tip_privacyRaid = "Apply recording mode to raid member frames.",
+        tip_privacyPet = "Apply recording mode to pet, party pet and raid pet frames.",
+        tip_privacyPlates = "Apply to overhead nameplates and Blizzard floating guild/title CVars.",
+        tip_privacyMeters = "Apply to the live threat meter and raid readiness window.",
+        tip_privacyTooltip = "Share recording mode masking with BayzUI-Tooltip.",
+        tip_privacyBuffDispel = "Share recording mode masking with BayzUI-BuffDispel.",
+        tip_privacyChat = "Mask player sender names in chat channels (off by default).",
     },
     deDE = {
         opt_partyScale = "Gruppengröße",
@@ -247,7 +281,7 @@ Text.Add({
         tipPrePull = "Öffnet oder schließt die Pre-Pull-Checkliste.",
         wordOn = "An", wordOff = "Aus", wordClose = "Schließen", languageAuto = "Automatisch",
         tabCast = "Zauber & Kraft", tabAuras = "Buffs & Debuffs", tabGroup = "Gruppe & Raid",
-        tabPlates = "Plaketten", tabAbout = "Info",
+        tabPlates = "Plaketten", tabPrivacy = "Aufnahme", tabAbout = "Info",
         secGeneral = "Allgemein", secMarks = "Markierungen", secCast = "Zauberleisten", secResources = "Ressourcen",
         secKick = "Unterbrechungswarnung", secCommands = "Befehle",
         optionsHelp = "Zeige auf eine Einstellung, um zu lesen, was sie bewirkt. Eine Änderung gilt sofort; was im Kampf nicht geändert werden kann, folgt nach dem Kampf.",
@@ -324,6 +358,23 @@ Text.Add({
         tip_plateFriendlyNPCs = "Freundliche NSCs zeigen ihren Namen und Titel.",
         tip_plateFriendlyPets = "Begleiter freundlicher Spieler zeigen ihren Namen und Besitzer.",
         tip_friendlyHideInstance = "In Dungeons und Schlachtzügen werden keine freundlichen Plaketten angezeigt (eine Spieleinstellung).",
+        cmdPrivacy = "/bzuf privacy · Aufnahmemodus umschalten",
+        privacyCmdNote = "Bosse, Gegner und NSCs behalten ihre Namen · /bzuf privacy",
+        tip_privacyEnabled = "Ersetzt oder verbirgt Spieler- und Begleiternamen bei Aufnahmen.",
+        tip_privacyPrimary = "Wählt, ob Hauptnamen bleiben, Decknamen nutzen oder ausgeblendet werden.",
+        tip_privacySecondary = "Wählt, ob Gilde und Besitzer bleiben, Decknamen nutzen oder ausgeblendet werden.",
+        tip_privacySelfName = "Eigener Deckname für deinen Charakter; leer erzeugt automatisch einen.",
+        tip_privacySelfSub = "Eigener Deckname für deine Gilde; leer erzeugt automatisch eine.",
+        tip_privacySelf = "Wendet den Aufnahmemodus auf dein Spielerfenster und deinen Namen an.",
+        tip_privacyTarget = "Wendet den Modus auf Ziel-, Ziel-des-Ziels- und Fokusfenster an.",
+        tip_privacyParty = "Wendet den Aufnahmemodus auf Gruppenfenster an.",
+        tip_privacyRaid = "Wendet den Aufnahmemodus auf Schlachtzugfenster an.",
+        tip_privacyPet = "Wendet den Aufnahmemodus auf Begleiterfenster an.",
+        tip_privacyPlates = "Wendet den Modus auf Plaketten und schwebende Gilden-/Titel-CVars an.",
+        tip_privacyMeters = "Wendet den Modus auf die Bedrohungsliste und die Bereitschaftstabelle an.",
+        tip_privacyTooltip = "Teilt die Namensmaskierung mit BayzUI-Tooltip.",
+        tip_privacyBuffDispel = "Teilt die Namensmaskierung mit BayzUI-BuffDispel.",
+        tip_privacyChat = "Maskiert Absendernamen in Chatkanälen (standardmäßig aus).",
     },
     frFR = {
         opt_partyScale = "Taille du groupe",
@@ -332,7 +383,7 @@ Text.Add({
         tip_raidScale = "Ajuste les cadres de raid par rapport à la taille globale.",
         wordOn = "Oui", wordOff = "Non", wordClose = "Fermer", languageAuto = "Automatique",
         tabCast = "Sorts & énergie", tabAuras = "Effets", tabGroup = "Groupe & raid", tabPlates = "Barres d'info",
-        tabAbout = "À propos",
+        tabPrivacy = "Capture", tabAbout = "À propos",
         secGeneral = "Général", secMarks = "Marques", secCast = "Barres d'incantation", secResources = "Ressources",
         secKick = "Alerte d'interruption", secCommands = "Commandes",
         optionsHelp = "Pointez un réglage pour lire ce qu'il fait. Un changement s'applique aussitôt ; ce qui ne peut pas changer en combat suit à la fin du combat.",
@@ -427,6 +478,23 @@ Text.Add({
         tip_plateFriendlyNPCs = "Les PNJ alliés affichent leur nom et leur titre.",
         tip_plateFriendlyPets = "Les familiers des joueurs alliés affichent leur nom et leur maître.",
         tip_friendlyHideInstance = "Aucune barre d'info alliée dans les donjons et les raids (un réglage du jeu).",
+        cmdPrivacy = "/bzuf privacy · activer/désactiver le mode capture",
+        privacyCmdNote = "Boss, monstres et PNJ gardent leur nom · /bzuf privacy",
+        tip_privacyEnabled = "Remplace ou masque les noms des joueurs et familiers lors des captures.",
+        tip_privacyPrimary = "Choisit de garder, renommer ou masquer les noms principaux.",
+        tip_privacySecondary = "Choisit de garder, renommer ou masquer guildes et maîtres.",
+        tip_privacySelfName = "Pseudonyme personnalisé pour votre personnage ; vide pour un nom automatique.",
+        tip_privacySelfSub = "Nom de guilde personnalisé ; vide pour une guilde automatique.",
+        tip_privacySelf = "Applique le mode capture à votre cadre et à votre nom flottant.",
+        tip_privacyTarget = "Applique le mode aux cadres cible, cible de la cible et focus.",
+        tip_privacyParty = "Applique le mode capture aux cadres de groupe.",
+        tip_privacyRaid = "Applique le mode capture aux cadres de raid.",
+        tip_privacyPet = "Applique le mode capture aux cadres de familiers.",
+        tip_privacyPlates = "Applique le mode aux barres d'info et aux CVars de guilde/titre.",
+        tip_privacyMeters = "Applique le mode au compteur de menace et au tableau de préparation.",
+        tip_privacyTooltip = "Partage le masquage des noms avec BayzUI-Tooltip.",
+        tip_privacyBuffDispel = "Partage le masquage des noms avec BayzUI-BuffDispel.",
+        tip_privacyChat = "Masque les noms des auteurs dans les canaux de discussion (désactivé par défaut).",
     },
     esES = {
         opt_partyScale = "Tamaño del grupo",
@@ -453,7 +521,7 @@ Text.Add({
         tipPrePull = "Abre o cierra la lista de comprobación pre-pull.",
         wordOn = "Sí", wordOff = "No", wordClose = "Cerrar", languageAuto = "Automático",
         tabCast = "Hechizos, poder", tabAuras = "Efectos", tabGroup = "Grupo y banda", tabPlates = "Placas",
-        tabAbout = "Acerca de",
+        tabPrivacy = "Grabación", tabAbout = "Acerca de",
         secGeneral = "General", secMarks = "Marcas", secCast = "Barras de lanzamiento", secResources = "Recursos",
         secKick = "Aviso de interrupción", secCommands = "Comandos",
         optionsHelp = "Señala un ajuste para leer lo que hace. Un cambio se aplica al momento; lo que no puede cambiar en combate se aplica al terminar el combate.",
@@ -530,6 +598,23 @@ Text.Add({
         tip_plateFriendlyNPCs = "Los PNJ aliados muestran su nombre y su título.",
         tip_plateFriendlyPets = "Las mascotas de los jugadores aliados muestran su nombre y su dueño.",
         tip_friendlyHideInstance = "Sin placas aliadas dentro de mazmorras y bandas (un ajuste del juego).",
+        cmdPrivacy = "/bzuf privacy · activar o desactivar modo grabación",
+        privacyCmdNote = "Jefes, enemigos y PNJ conservan su nombre · /bzuf privacy",
+        tip_privacyEnabled = "Sustituye u oculta los nombres de jugadores y mascotas al grabar.",
+        tip_privacyPrimary = "Elige si los nombres principales se mantienen, usan alias o se ocultan.",
+        tip_privacySecondary = "Elige si la hermandad y el dueño de mascota se mantienen, usan alias o se ocultan.",
+        tip_privacySelfName = "Alias personalizado para tu personaje; vacío usa uno automático.",
+        tip_privacySelfSub = "Alias personalizado para tu hermandad; vacío usa uno automático.",
+        tip_privacySelf = "Aplica el modo grabación a tu marco y nombre flotante propio.",
+        tip_privacyTarget = "Aplica el modo a objetivo, objetivo del objetivo y foco.",
+        tip_privacyParty = "Aplica el modo grabación a los marcos de grupo.",
+        tip_privacyRaid = "Aplica el modo grabación a los marcos de banda.",
+        tip_privacyPet = "Aplica el modo grabación a los marcos de mascotas.",
+        tip_privacyPlates = "Aplica el modo a las placas de nombre y CVars de hermandad/título.",
+        tip_privacyMeters = "Aplica el modo al medidor de amenaza y a la tabla de preparación.",
+        tip_privacyTooltip = "Comparte el ocultamiento de nombres con BayzUI-Tooltip.",
+        tip_privacyBuffDispel = "Comparte el ocultamiento de nombres con BayzUI-BuffDispel.",
+        tip_privacyChat = "Oculta los nombres de remitentes en el chat (desactivado por defecto).",
     },
     ruRU = {
         opt_partyScale = "Размер группы",
@@ -556,7 +641,7 @@ Text.Add({
         tipPrePull = "Открыть или закрыть список предпулловой проверки.",
         wordOn = "Вкл", wordOff = "Выкл", wordClose = "Закрыть", languageAuto = "Авто",
         tabCast = "Заклинания", tabAuras = "Эффекты", tabGroup = "Группа и рейд", tabPlates = "Индикаторы",
-        tabAbout = "Об аддоне",
+        tabPrivacy = "Запись", tabAbout = "Об аддоне",
         secGeneral = "Общее", secMarks = "Метки", secCast = "Полосы заклинаний", secResources = "Ресурсы",
         secKick = "Предупреждение о прерывании", secCommands = "Команды",
         optionsHelp = "Наведите курсор на настройку, чтобы прочитать, что она делает. Изменение действует сразу; то, что нельзя менять в бою, применится после боя.",
@@ -633,6 +718,23 @@ Text.Add({
         tip_plateFriendlyNPCs = "Союзные NPC показывают имя и звание.",
         tip_plateFriendlyPets = "Питомцы союзных игроков показывают имя и хозяина.",
         tip_friendlyHideInstance = "В подземельях и рейдах союзные индикаторы не показываются (настройка игры).",
+        cmdPrivacy = "/bzuf privacy · включить/выключить режим записи",
+        privacyCmdNote = "Имена боссов, мобов и NPC сохраняются · /bzuf privacy",
+        tip_privacyEnabled = "Заменяет или скрывает имена игроков и питомцев при записи видео.",
+        tip_privacyPrimary = "Выбирает, оставлять, заменять или скрывать основные имена.",
+        tip_privacySecondary = "Выбирает, оставлять, заменять или скрывать гильдии и хозяев питомцев.",
+        tip_privacySelfName = "Своё имя для вашего персонажа; если пусто, выбирается автоматически.",
+        tip_privacySelfSub = "Своё название для вашей гильдии; если пусто, выбирается автоматически.",
+        tip_privacySelf = "Применяет режим записи к рамке игрока и вашему имени над головой.",
+        tip_privacyTarget = "Применяет режим к цели, цели цели и фокусу.",
+        tip_privacyParty = "Применяет режим записи к рамкам группы.",
+        tip_privacyRaid = "Применяет режим записи к рамкам рейда.",
+        tip_privacyPet = "Применяет режим записи к рамкам питомцев.",
+        tip_privacyPlates = "Применяет режим к индикаторам над головой и CVar гильдии/звания.",
+        tip_privacyMeters = "Применяет режим к индикатору угрозы и таблице готовности.",
+        tip_privacyTooltip = "Синхронизирует скрытие имён с BayzUI-Tooltip.",
+        tip_privacyBuffDispel = "Синхронизирует скрытие имён с BayzUI-BuffDispel.",
+        tip_privacyChat = "Маскирует имена отправителей в каналах чата (по умолчанию выкл.).",
     },
     zhCN = {
         opt_partyScale = "小队框体大小",
@@ -659,7 +761,7 @@ Text.Add({
         tipPrePull = "打开或关闭个人出击检查清单。",
         wordOn = "开", wordOff = "关", wordClose = "关闭", languageAuto = "自动",
         tabCast = "施法与资源", tabAuras = "增益与减益", tabGroup = "队伍与团队", tabPlates = "姓名板",
-        tabAbout = "关于",
+        tabPrivacy = "录制模式", tabAbout = "关于",
         secGeneral = "常规", secMarks = "标记", secCast = "施法条", secResources = "资源", secKick = "打断提示",
         secCommands = "命令",
         optionsHelp = "将鼠标移到设置上可查看说明。更改立即生效；战斗中无法更改的部分会在战斗结束后生效。",
@@ -736,6 +838,23 @@ Text.Add({
         tip_plateFriendlyNPCs = "友方 NPC 显示名字和头衔。",
         tip_plateFriendlyPets = "友方玩家的宠物显示名字和主人。",
         tip_friendlyHideInstance = "在地下城和团队副本内不显示友方姓名板（游戏设置）。",
+        cmdPrivacy = "/bzuf privacy · 开关录制模式",
+        privacyCmdNote = "首领、怪物与 NPC 名称保持不变 · 快捷开关：/bzuf privacy",
+        tip_privacyEnabled = "录制或直播时将玩家与宠物名称替换为虚构名称或隐藏。",
+        tip_privacyPrimary = "选择角色与宠物主名称是保持原样、替换还是隐藏。",
+        tip_privacySecondary = "选择公会名与宠物主人行是保持原样、替换还是隐藏。",
+        tip_privacySelfName = "为自己角色指定别名，留空时自动分配一致的虚构名称。",
+        tip_privacySelfSub = "为自己公会指定别名，留空时自动分配一致的虚构公会名。",
+        tip_privacySelf = "对自己的角色框体和头顶名字应用录制模式。",
+        tip_privacyTarget = "对目标、目标的目标和焦点框体中的玩家名称应用。",
+        tip_privacyParty = "对队伍框体中的队友名称应用录制模式。",
+        tip_privacyRaid = "对团队框体中的成员名称应用录制模式。",
+        tip_privacyPet = "对宠物、小队宠物与团队宠物框体应用录制模式。",
+        tip_privacyPlates = "对头顶姓名板及游戏默认公会·头衔显示应用录制模式。",
+        tip_privacyMeters = "对实时仇恨计量表与团队准备表中的名称应用录制模式。",
+        tip_privacyTooltip = "将录制模式名称保护联动至 BayzUI-Tooltip。",
+        tip_privacyBuffDispel = "将录制模式名称保护联动至 BayzUI-BuffDispel。",
+        tip_privacyChat = "替换聊天频道中的发言者名称（默认关闭）。",
     },
     zhTW = {
         opt_partyScale = "隊伍框架大小",
@@ -762,7 +881,7 @@ Text.Add({
         tipPrePull = "開啟或關閉個人出擊檢查清單。",
         wordOn = "開", wordOff = "關", wordClose = "關閉", languageAuto = "自動",
         tabCast = "施法與資源", tabAuras = "增益與減益", tabGroup = "隊伍與團隊", tabPlates = "名條",
-        tabAbout = "關於",
+        tabPrivacy = "錄製模式", tabAbout = "關於",
         secGeneral = "一般", secMarks = "標記", secCast = "施法條", secResources = "資源", secKick = "打斷提示",
         secCommands = "指令",
         optionsHelp = "將滑鼠移到設定上可查看說明。變更立即生效；戰鬥中無法變更的部分會在戰鬥結束後生效。",
@@ -839,6 +958,23 @@ Text.Add({
         tip_plateFriendlyNPCs = "友方 NPC 顯示名字和頭銜。",
         tip_plateFriendlyPets = "友方玩家的寵物顯示名字和主人。",
         tip_friendlyHideInstance = "在地城和團隊副本內不顯示友方名條（遊戲設定）。",
+        cmdPrivacy = "/bzuf privacy · 開關錄製模式",
+        privacyCmdNote = "首領、怪物與 NPC 名稱保持不變 · 快速開關：/bzuf privacy",
+        tip_privacyEnabled = "錄製或直播時將玩家與寵物名稱替換為虛構名稱或隱藏。",
+        tip_privacyPrimary = "選擇角色與寵物主名稱是保持原樣、替換還是隱藏。",
+        tip_privacySecondary = "選擇公會名與寵物主人行是保持原樣、替換還是隱藏。",
+        tip_privacySelfName = "為自己角色指定別名，留空時自動分配一致的虛構名稱。",
+        tip_privacySelfSub = "為自己公會指定別名，留空時自動分配一致的虛構公會名。",
+        tip_privacySelf = "對自己的角色框架和頭頂名字套用錄製模式。",
+        tip_privacyTarget = "對目標、目標的目標和專注目標框架中的玩家名稱套用。",
+        tip_privacyParty = "對隊伍框架中的隊友名稱套用錄製模式。",
+        tip_privacyRaid = "對團隊框架中的成員名稱套用錄製模式。",
+        tip_privacyPet = "對寵物、小隊寵物與團隊寵物框架套用錄製模式。",
+        tip_privacyPlates = "對頭頂名條及遊戲預設公會·頭銜顯示套用錄製模式。",
+        tip_privacyMeters = "對即時仇恨計量表與團隊準備表中的名稱套用錄製模式。",
+        tip_privacyTooltip = "將錄製模式名稱保護聯動至 BayzUI-Tooltip。",
+        tip_privacyBuffDispel = "將錄製模式名稱保護聯動至 BayzUI-BuffDispel。",
+        tip_privacyChat = "替換聊天頻道中的發言者名稱（預設關閉）。",
     },
 })
 
@@ -887,6 +1023,11 @@ local function needsPlateThreat() return on("nameplates") and on("plateThreat") 
 local function needsPlateKick() return on("kickWarn") and on("nameplates") and on("plateCastbar") end
 local function needsFriendly() return Core.Option("friendlyPlates") ~= "default" end
 local function needsAnyPlate() return on("nameplates") or needsFriendly() end
+local function needsPrivacy() return on("privacyEnabled") end
+local function needsPrivacyPrimaryEdit() return on("privacyEnabled") and Core.Option("privacyPrimary") == "alias" end
+local function needsPrivacySecondaryEdit()
+    return on("privacyEnabled") and Core.Option("privacySecondary") == "alias"
+end
 
 local window
 local writing = false
@@ -947,6 +1088,13 @@ end
 
 local function note(key, text, lines)
     return { kind = "note", key = key, text = text, lines = lines }
+end
+
+local function edit(key, label, placeholder, needs)
+    return { kind = "edit", key = key, text = T(label), tip = T("tip_" .. key),
+        placeholder = T(placeholder), maxLetters = 24, width = 148, enabled = needs,
+        get = function() return Core.Option(key) end,
+        set = function(value) set(key, value) end }
 end
 
 local function liveStatusText()
@@ -1041,6 +1189,11 @@ local function describe()
     for i = 1, #Core.FRIENDLY_MODES do
         local mode = Core.FRIENDLY_MODES[i]
         friendlyModes[i] = { value = mode, text = T("friendly_" .. mode), tip = T("tipFriendly_" .. mode) }
+    end
+    local privacyModes = {}
+    for i = 1, #Core.PRIVACY_MODES do
+        local mode = Core.PRIVACY_MODES[i]
+        privacyModes[i] = { value = mode, text = T("privacyMode_" .. mode) }
     end
     local languages = {}
     for i = 1, #Text.LANGUAGES do
@@ -1214,6 +1367,28 @@ local function describe()
                     toggle("friendlyHideInstance", needsFriendly),
                 } },
             } },
+            { key = "privacy", text = T("tabPrivacy"), sections = {
+                { text = T("secPrivacy"), column = 1, rows = {
+                    toggle("privacyEnabled"),
+                    choice("privacyPrimary", "opt_privacyPrimary", privacyModes, needsPrivacy),
+                    edit("privacySelfName", "opt_privacySelfName", "ph_privacySelfName", needsPrivacyPrimaryEdit),
+                    choice("privacySecondary", "opt_privacySecondary", privacyModes, needsPrivacy),
+                    edit("privacySelfSub", "opt_privacySelfSub", "ph_privacySelfSub", needsPrivacySecondaryEdit),
+                    note("privacyCmd", T("privacyCmdNote"), 2),
+                } },
+                { text = T("secPrivacyTargets"), column = 2, rows = {
+                    toggle("privacySelf", needsPrivacy),
+                    toggle("privacyTarget", needsPrivacy),
+                    toggle("privacyParty", needsPrivacy),
+                    toggle("privacyRaid", needsPrivacy),
+                    toggle("privacyPet", needsPrivacy),
+                    toggle("privacyPlates", needsPrivacy),
+                    toggle("privacyMeters", needsPrivacy),
+                    toggle("privacyTooltip", needsPrivacy),
+                    toggle("privacyBuffDispel", needsPrivacy),
+                    toggle("privacyChat", needsPrivacy),
+                } },
+            } },
             { key = "about", text = T("tabAbout"), sections = {
                 { text = T("tabAbout"), column = 1, rows = {
                     note("version", versionLine, 1),
@@ -1226,6 +1401,7 @@ local function describe()
                     note("cmdOpen", T("cmdOpen"), 1),
                     note("cmdMove", T("panelHint"), 1),
                     note("cmdReady", T("cmdReady"), 1),
+                    note("cmdPrivacy", T("cmdPrivacy"), 1),
                     note("cmdLang", LANGUAGE_LINE, 1),
                 } },
             } },

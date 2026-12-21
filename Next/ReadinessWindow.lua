@@ -5,7 +5,7 @@ local Game, GameGroup, GameInspect, Readiness = ns.Game, ns.GameGroup, ns.GameIn
 local type, pairs, ipairs, tonumber, tostring, pcall, rawget = type, pairs, ipairs, tonumber, tostring, pcall, rawget
 local CreateFrame, UIParent, GameTooltip = CreateFrame, UIParent, GameTooltip
 local max, min, floor, ceil = math.max, math.min, math.floor, math.ceil
-local concat, format = table.concat, string.format
+local concat, sort, format = table.concat, table.sort, string.format
 local GetTime = GetTime
 
 local ReadinessWindow = Core.Module("ReadinessWindow", {})
@@ -44,6 +44,45 @@ Text.Add({
         prePullCartAdded = "경매장 장바구니에 %d개 담았습니다.",
         prePullCartNoBags = "BayzUI-Bags 애드온이 필요합니다.",
         prePullRefresh = "새로고침",
+        prePullLockoutTitle = "주간 · 공격대 귀속",
+        prePullLockoutNone = "귀속 없음 (출발 가능)",
+        prePullLockoutNoneTip = "현재 활성화된 던전·공격대 귀속이 없습니다.",
+        prePullLockoutOne = "귀속: %s",
+        prePullLockoutMany = "귀속: %s 외 %d곳",
+        prePullLockoutLocked = "귀속됨",
+        prePullLockoutExt = "연장",
+        prePullTimeDH = "%d일 %d시간",
+        prePullTimeD = "%d일",
+        prePullTimeHM = "%d시간 %d분",
+        prePullTimeH = "%d시간",
+        prePullTimeM = "%d분",
+        prePullAttuneTitle = "입장 조율 · 던전 열쇠",
+        prePullAttuneRaidsHead = "공격대 입장 조율",
+        prePullAttuneKeysHead = "던전 열쇠",
+        prePullAttuneRaidsDone = "입장 조율: %d/%d 완료 · 열쇠 %d/%d",
+        prePullAttuneSummary = "입장 조율: %d/%d · 열쇠 %d/%d",
+        prePullAttuneDone = "완료",
+        prePullAttuneIncomplete = "미완료",
+        prePullKeyOwned = "보유",
+        prePullKeyMissing = "미보유",
+        prePullAttuneInBank = "은행 보관",
+        prePullQuestBtn = "진행 가이드",
+        prePullQuestTip = "BayzUI-Quest 진행·엔드게임 가이드를 엽니다. (/bzq progress)",
+        prePullOpenedQuest = "진행 가이드를 열었습니다.",
+        prePullNoQuest = "BayzUI-Quest 애드온이 필요합니다.",
+        prePullDungeonBtn = "던전 안내",
+        prePullDungeonTip = "BayzUI-DungeonGuide 던전·입구 안내 창을 엽니다. (/bzdg)",
+        prePullOpenedDungeonGuide = "던전 안내를 열었습니다.",
+        prePullNoDungeonGuide = "BayzUI-DungeonGuide 애드온이 필요합니다.",
+        attuneOnyxia = "오닉시아의 둥지",
+        attuneMC = "화산 심장부",
+        attuneBWL = "검은날개 둥지",
+        attuneNaxx = "낙스라마스",
+        attuneUBRS = "검은바위 첨탑 상층",
+        attuneScholo = "스칼로맨스",
+        attuneStrat = "스트라솔름",
+        attuneDM = "혈투의 전장",
+        attuneBRD = "검은바위 나락",
     },
     enUS = {
         readyLoading = "Loading…",
@@ -78,6 +117,45 @@ Text.Add({
         prePullCartAdded = "Added %d item(s) to AH cart.",
         prePullCartNoBags = "Requires BayzUI-Bags addon.",
         prePullRefresh = "Refresh",
+        prePullLockoutTitle = "Weekly & Raid Lockouts",
+        prePullLockoutNone = "No lockouts (ready)",
+        prePullLockoutNoneTip = "No active dungeon or raid lockouts.",
+        prePullLockoutOne = "Locked: %s",
+        prePullLockoutMany = "Locked: %s +%d",
+        prePullLockoutLocked = "Locked",
+        prePullLockoutExt = "Extended",
+        prePullTimeDH = "%dd %dh",
+        prePullTimeD = "%dd",
+        prePullTimeHM = "%dh %dm",
+        prePullTimeH = "%dh",
+        prePullTimeM = "%dm",
+        prePullAttuneTitle = "Attunements & Dungeon Keys",
+        prePullAttuneRaidsHead = "Raid Attunements",
+        prePullAttuneKeysHead = "Dungeon Keys",
+        prePullAttuneRaidsDone = "Attunements: %d/%d OK · Keys %d/%d",
+        prePullAttuneSummary = "Attunements: %d/%d · Keys %d/%d",
+        prePullAttuneDone = "Attuned",
+        prePullAttuneIncomplete = "Not attuned",
+        prePullKeyOwned = "Owned",
+        prePullKeyMissing = "Missing",
+        prePullAttuneInBank = "In bank",
+        prePullQuestBtn = "Progress Guide",
+        prePullQuestTip = "Opens the BayzUI-Quest progress & endgame guide. (/bzq progress)",
+        prePullOpenedQuest = "Opened Progress Guide.",
+        prePullNoQuest = "Requires BayzUI-Quest addon.",
+        prePullDungeonBtn = "Dungeon Guide",
+        prePullDungeonTip = "Opens the BayzUI-DungeonGuide map & entrance guide. (/bzdg)",
+        prePullOpenedDungeonGuide = "Opened Dungeon Guide.",
+        prePullNoDungeonGuide = "Requires BayzUI-DungeonGuide addon.",
+        attuneOnyxia = "Onyxia's Lair",
+        attuneMC = "Molten Core",
+        attuneBWL = "Blackwing Lair",
+        attuneNaxx = "Naxxramas",
+        attuneUBRS = "Upper Blackrock Spire",
+        attuneScholo = "Scholomance",
+        attuneStrat = "Stratholme",
+        attuneDM = "Dire Maul",
+        attuneBRD = "Blackrock Depths",
     },
     deDE = {
         readyLoading = "Lädt…",
@@ -112,6 +190,45 @@ Text.Add({
         prePullCartAdded = "%d Gegenstand/Gegenstände im Warenkorb.",
         prePullCartNoBags = "BayzUI-Bags erforderlich.",
         prePullRefresh = "Aktual.",
+        prePullLockoutTitle = "Wöchentliche & Raid-IDs",
+        prePullLockoutNone = "Keine IDs (bereit)",
+        prePullLockoutNoneTip = "Keine aktiven Instanz- oder Schlachtzugs-IDs.",
+        prePullLockoutOne = "ID: %s",
+        prePullLockoutMany = "ID: %s +%d",
+        prePullLockoutLocked = "Gesperrt",
+        prePullLockoutExt = "Verlängert",
+        prePullTimeDH = "%dT %dStd",
+        prePullTimeD = "%dT",
+        prePullTimeHM = "%dStd %dMin",
+        prePullTimeH = "%dStd",
+        prePullTimeM = "%dMin",
+        prePullAttuneTitle = "Zugänge & Instanzschlüssel",
+        prePullAttuneRaidsHead = "Schlachtzug-Zugänge",
+        prePullAttuneKeysHead = "Instanzschlüssel",
+        prePullAttuneRaidsDone = "Zugang: %d/%d OK · Schlüssel %d/%d",
+        prePullAttuneSummary = "Zugang: %d/%d · Schlüssel %d/%d",
+        prePullAttuneDone = "Freigesch.",
+        prePullAttuneIncomplete = "Fehlt",
+        prePullKeyOwned = "Vorhanden",
+        prePullKeyMissing = "Fehlt",
+        prePullAttuneInBank = "Auf Bank",
+        prePullQuestBtn = "Fortschritt",
+        prePullQuestTip = "Öffnet den BayzUI-Quest Fortschritts-Guide. (/bzq progress)",
+        prePullOpenedQuest = "Fortschritts-Guide geöffnet.",
+        prePullNoQuest = "BayzUI-Quest erforderlich.",
+        prePullDungeonBtn = "Dungeon-Guide",
+        prePullDungeonTip = "Öffnet die BayzUI-DungeonGuide Karten- und Eingangsübersicht. (/bzdg)",
+        prePullOpenedDungeonGuide = "Dungeon-Guide geöffnet.",
+        prePullNoDungeonGuide = "BayzUI-DungeonGuide erforderlich.",
+        attuneOnyxia = "Onyxias Hort",
+        attuneMC = "Geschmolzener Kern",
+        attuneBWL = "Pechschwingenhort",
+        attuneNaxx = "Naxxramas",
+        attuneUBRS = "Obere Schwarzfelsspitze",
+        attuneScholo = "Scholomance",
+        attuneStrat = "Stratholme",
+        attuneDM = "Düsterbruch",
+        attuneBRD = "Schwarzfelstiefen",
     },
     frFR = {
         readyLoading = "Chargement…",
@@ -146,6 +263,45 @@ Text.Add({
         prePullCartAdded = "%d objet(s) ajouté(s) au panier HV.",
         prePullCartNoBags = "BayzUI-Bags requis.",
         prePullRefresh = "Actual.",
+        prePullLockoutTitle = "Verrous hebdo et raid",
+        prePullLockoutNone = "Aucun verrou (prêt)",
+        prePullLockoutNoneTip = "Aucun verrou de donjon ou de raid actif.",
+        prePullLockoutOne = "Verrou : %s",
+        prePullLockoutMany = "Verrou : %s +%d",
+        prePullLockoutLocked = "Verrouillé",
+        prePullLockoutExt = "Prolongé",
+        prePullTimeDH = "%dj %dh",
+        prePullTimeD = "%dj",
+        prePullTimeHM = "%dh %dm",
+        prePullTimeH = "%dh",
+        prePullTimeM = "%dm",
+        prePullAttuneTitle = "Accès raid et clés de donjon",
+        prePullAttuneRaidsHead = "Accès aux raids",
+        prePullAttuneKeysHead = "Clés de donjon",
+        prePullAttuneRaidsDone = "Accès : %d/%d OK · Clés %d/%d",
+        prePullAttuneSummary = "Accès : %d/%d · Clés %d/%d",
+        prePullAttuneDone = "Acquis",
+        prePullAttuneIncomplete = "Incomplet",
+        prePullKeyOwned = "Possédé",
+        prePullKeyMissing = "Manquant",
+        prePullAttuneInBank = "En banque",
+        prePullQuestBtn = "Guide progrès",
+        prePullQuestTip = "Ouvre le guide de progression BayzUI-Quest. (/bzq progress)",
+        prePullOpenedQuest = "Guide de progression ouvert.",
+        prePullNoQuest = "BayzUI-Quest requis.",
+        prePullDungeonBtn = "Guide donjon",
+        prePullDungeonTip = "Ouvre la carte et le guide d'entrée BayzUI-DungeonGuide. (/bzdg)",
+        prePullOpenedDungeonGuide = "Guide de donjon ouvert.",
+        prePullNoDungeonGuide = "BayzUI-DungeonGuide requis.",
+        attuneOnyxia = "Repaire d'Onyxia",
+        attuneMC = "Cœur du Magma",
+        attuneBWL = "Repaire de l'Aile noire",
+        attuneNaxx = "Naxxramas",
+        attuneUBRS = "Sommet du pic Rochenoire",
+        attuneScholo = "Scholomance",
+        attuneStrat = "Stratholme",
+        attuneDM = "Haches-Tripes",
+        attuneBRD = "Profondeurs de Rochenoire",
     },
     esES = {
         readyLoading = "Cargando…",
@@ -180,6 +336,45 @@ Text.Add({
         prePullCartAdded = "Añadidos %d objeto(s) al carrito.",
         prePullCartNoBags = "Requiere BayzUI-Bags.",
         prePullRefresh = "Act.",
+        prePullLockoutTitle = "Bloqueos semanales y banda",
+        prePullLockoutNone = "Sin bloqueos (listo)",
+        prePullLockoutNoneTip = "No hay bloqueos activos de mazmorra ni banda.",
+        prePullLockoutOne = "Bloqueo: %s",
+        prePullLockoutMany = "Bloqueo: %s +%d",
+        prePullLockoutLocked = "Bloqueado",
+        prePullLockoutExt = "Extendido",
+        prePullTimeDH = "%dd %dh",
+        prePullTimeD = "%dd",
+        prePullTimeHM = "%dh %dm",
+        prePullTimeH = "%dh",
+        prePullTimeM = "%dm",
+        prePullAttuneTitle = "Accesos y llaves de mazmorra",
+        prePullAttuneRaidsHead = "Accesos de banda",
+        prePullAttuneKeysHead = "Llaves de mazmorra",
+        prePullAttuneRaidsDone = "Accesos: %d/%d OK · Llaves %d/%d",
+        prePullAttuneSummary = "Accesos: %d/%d · Llaves %d/%d",
+        prePullAttuneDone = "Completado",
+        prePullAttuneIncomplete = "Pendiente",
+        prePullKeyOwned = "En posesión",
+        prePullKeyMissing = "Falta",
+        prePullAttuneInBank = "En banco",
+        prePullQuestBtn = "Guía progreso",
+        prePullQuestTip = "Abre la guía de progreso de BayzUI-Quest. (/bzq progress)",
+        prePullOpenedQuest = "Guía de progreso abierta.",
+        prePullNoQuest = "Requiere BayzUI-Quest.",
+        prePullDungeonBtn = "Guía mazmorra",
+        prePullDungeonTip = "Abre el mapa y guía de entrada de BayzUI-DungeonGuide. (/bzdg)",
+        prePullOpenedDungeonGuide = "Guía de mazmorra abierta.",
+        prePullNoDungeonGuide = "Requiere BayzUI-DungeonGuide.",
+        attuneOnyxia = "Guarida de Onyxia",
+        attuneMC = "Núcleo de Magma",
+        attuneBWL = "Guarida de Alanegra",
+        attuneNaxx = "Naxxramas",
+        attuneUBRS = "Cumbre de Roca Negra Superior",
+        attuneScholo = "Scholomance",
+        attuneStrat = "Stratholme",
+        attuneDM = "La Masacre",
+        attuneBRD = "Profundidades de Roca Negra",
     },
     ruRU = {
         readyLoading = "Загрузка…",
@@ -214,6 +409,45 @@ Text.Add({
         prePullCartAdded = "Добавлено в корзину: %d.",
         prePullCartNoBags = "Нужен BayzUI-Bags.",
         prePullRefresh = "Обнов.",
+        prePullLockoutTitle = "Сохранения рейдов и подземелий",
+        prePullLockoutNone = "КД нет (готов)",
+        prePullLockoutNoneTip = "Нет активных сохранений подземелий и рейдов.",
+        prePullLockoutOne = "КД: %s",
+        prePullLockoutMany = "КД: %s +%d",
+        prePullLockoutLocked = "Сохранено",
+        prePullLockoutExt = "Продлено",
+        prePullTimeDH = "%dд %dч",
+        prePullTimeD = "%dд",
+        prePullTimeHM = "%dч %dм",
+        prePullTimeH = "%dч",
+        prePullTimeM = "%dм",
+        prePullAttuneTitle = "Доступы в рейды и ключи",
+        prePullAttuneRaidsHead = "Доступы в рейды",
+        prePullAttuneKeysHead = "Ключи подземелий",
+        prePullAttuneRaidsDone = "Доступ: %d/%d ОК · Ключи %d/%d",
+        prePullAttuneSummary = "Доступ: %d/%d · Ключи %d/%d",
+        prePullAttuneDone = "Готово",
+        prePullAttuneIncomplete = "Нет",
+        prePullKeyOwned = "Есть",
+        prePullKeyMissing = "Нет",
+        prePullAttuneInBank = "В банке",
+        prePullQuestBtn = "Прогресс",
+        prePullQuestTip = "Открывает гайд прогресса BayzUI-Quest. (/bzq progress)",
+        prePullOpenedQuest = "Гайд прогресса открыт.",
+        prePullNoQuest = "Нужен BayzUI-Quest.",
+        prePullDungeonBtn = "Подземелья",
+        prePullDungeonTip = "Открывает карту и вход BayzUI-DungeonGuide. (/bzdg)",
+        prePullOpenedDungeonGuide = "Гид подземелий открыт.",
+        prePullNoDungeonGuide = "Нужен BayzUI-DungeonGuide.",
+        attuneOnyxia = "Логово Ониксии",
+        attuneMC = "Огненные Недра",
+        attuneBWL = "Логово Крыла Тьмы",
+        attuneNaxx = "Наксрамас",
+        attuneUBRS = "Верхняя часть пика Черной горы",
+        attuneScholo = "Некроситет",
+        attuneStrat = "Стратхольм",
+        attuneDM = "Забытый город",
+        attuneBRD = "Глубины Черной горы",
     },
     zhCN = {
         readyLoading = "加载中…",
@@ -248,6 +482,45 @@ Text.Add({
         prePullCartAdded = "已将 %d 项加入拍卖购物车。",
         prePullCartNoBags = "需要安装 BayzUI-Bags。",
         prePullRefresh = "刷新",
+        prePullLockoutTitle = "每周与团队进度",
+        prePullLockoutNone = "无进度锁定（可出发）",
+        prePullLockoutNoneTip = "当前没有激活的地下城或团队副本进度。",
+        prePullLockoutOne = "进度：%s",
+        prePullLockoutMany = "进度：%s 等 +%d",
+        prePullLockoutLocked = "已锁定",
+        prePullLockoutExt = "已延长",
+        prePullTimeDH = "%d天%d小时",
+        prePullTimeD = "%d天",
+        prePullTimeHM = "%d小时%d分",
+        prePullTimeH = "%d小时",
+        prePullTimeM = "%d分",
+        prePullAttuneTitle = "副本门任务与钥匙",
+        prePullAttuneRaidsHead = "团队副本门任务",
+        prePullAttuneKeysHead = "地下城钥匙",
+        prePullAttuneRaidsDone = "门任务：%d/%d 完成 · 钥匙 %d/%d",
+        prePullAttuneSummary = "门任务：%d/%d · 钥匙 %d/%d",
+        prePullAttuneDone = "已完成",
+        prePullAttuneIncomplete = "未完成",
+        prePullKeyOwned = "已持有",
+        prePullKeyMissing = "缺少",
+        prePullAttuneInBank = "在银行",
+        prePullQuestBtn = "进度指南",
+        prePullQuestTip = "打开 BayzUI-Quest 进度与满级指南。(/bzq progress)",
+        prePullOpenedQuest = "已打开进度指南。",
+        prePullNoQuest = "需要安装 BayzUI-Quest。",
+        prePullDungeonBtn = "副本指南",
+        prePullDungeonTip = "打开 BayzUI-DungeonGuide 副本地图与入口指南。(/bzdg)",
+        prePullOpenedDungeonGuide = "已打开副本指南。",
+        prePullNoDungeonGuide = "需要安装 BayzUI-DungeonGuide。",
+        attuneOnyxia = "奥妮克希亚的巢穴",
+        attuneMC = "熔火之心",
+        attuneBWL = "黑翼之巢",
+        attuneNaxx = "纳克萨玛斯",
+        attuneUBRS = "黑石塔上层",
+        attuneScholo = "通灵学院",
+        attuneStrat = "斯坦索姆",
+        attuneDM = "厄运之槌",
+        attuneBRD = "黑石深渊",
     },
     zhTW = {
         readyLoading = "載入中…",
@@ -282,6 +555,45 @@ Text.Add({
         prePullCartAdded = "已將 %d 項加入拍賣購物車。",
         prePullCartNoBags = "需要安裝 BayzUI-Bags。",
         prePullRefresh = "重新整理",
+        prePullLockoutTitle = "每週與團隊進度",
+        prePullLockoutNone = "無進度鎖定（可出發）",
+        prePullLockoutNoneTip = "目前沒有啟用的地下城或團隊副本進度。",
+        prePullLockoutOne = "進度：%s",
+        prePullLockoutMany = "進度：%s 等 +%d",
+        prePullLockoutLocked = "已鎖定",
+        prePullLockoutExt = "已延長",
+        prePullTimeDH = "%d天%d小時",
+        prePullTimeD = "%d天",
+        prePullTimeHM = "%d小時%d分",
+        prePullTimeH = "%d小時",
+        prePullTimeM = "%d分",
+        prePullAttuneTitle = "副本門任務與鑰匙",
+        prePullAttuneRaidsHead = "團隊副本門任務",
+        prePullAttuneKeysHead = "地下城鑰匙",
+        prePullAttuneRaidsDone = "門任務：%d/%d 完成 · 鑰匙 %d/%d",
+        prePullAttuneSummary = "門任務：%d/%d · 鑰匙 %d/%d",
+        prePullAttuneDone = "已完成",
+        prePullAttuneIncomplete = "未完成",
+        prePullKeyOwned = "已持有",
+        prePullKeyMissing = "缺少",
+        prePullAttuneInBank = "在銀行",
+        prePullQuestBtn = "進度指南",
+        prePullQuestTip = "開啟 BayzUI-Quest 進度與滿級指南。(/bzq progress)",
+        prePullOpenedQuest = "已開啟進度指南。",
+        prePullNoQuest = "需要安裝 BayzUI-Quest。",
+        prePullDungeonBtn = "副本指南",
+        prePullDungeonTip = "開啟 BayzUI-DungeonGuide 副本地圖與入口指南。(/bzdg)",
+        prePullOpenedDungeonGuide = "已開啟副本指南。",
+        prePullNoDungeonGuide = "需要安裝 BayzUI-DungeonGuide。",
+        attuneOnyxia = "奧妮克希亞的巢穴",
+        attuneMC = "熔火之心",
+        attuneBWL = "黑翼之巢",
+        attuneNaxx = "納克薩瑪斯",
+        attuneUBRS = "黑石塔上層",
+        attuneScholo = "通靈學院",
+        attuneStrat = "斯坦索姆",
+        attuneDM = "厄運之槌",
+        attuneBRD = "黑石深淵",
     },
 })
 
@@ -381,16 +693,33 @@ local function gearCell(line, m)
     write(line, 4, value, color)
 end
 
+local function displayMemberName(m)
+    if not m then return nil, false end
+    local Privacy = ns.Privacy
+    if Privacy and Privacy.TransformPrimary then
+        local shown, changed = Privacy.TransformPrimary(m.unit, m.name, "meters", false)
+        if changed then return shown, true end
+    end
+    return m.name, false
+end
+
 local function nameCell(line, m)
     local cell = line.cells[1]
-    if m.name then
-        local label = m.ilvl and (m.name .. " |cff9fb0c2(" .. m.ilvl .. ")|r") or m.name
+    local name, masked = displayMemberName(m)
+    if masked then
+        local base = (name and name ~= "") and name or "-"
+        local label = m.ilvl and (base .. " |cff9fb0c2(" .. m.ilvl .. ")|r") or base
+        if line.text[1] ~= label then
+            line.text[1] = label
+            cell:SetText(label)
+        end
+    elseif name then
+        local label = m.ilvl and (name .. " |cff9fb0c2(" .. m.ilvl .. ")|r") or name
         if line.text[1] ~= label then
             line.text[1] = label
             cell:SetText(label)
         end
     else
-
         line.text[1] = nil
         if not Game.WriteName(cell, m.unit) then cell:SetText(m.fallback or "") end
     end
@@ -401,7 +730,12 @@ local function tip(line)
     if not m then return end
     GameTooltip:SetOwner(line.hit, "ANCHOR_RIGHT")
     GameTooltip:SetText(Text.Get("readyEnchant"))
-    if m.name then GameTooltip:AddLine(m.name, 1, 1, 1) end
+    local shownName, masked = displayMemberName(m)
+    if masked then
+        if shownName and shownName ~= "" then GameTooltip:AddLine(shownName, 1, 1, 1) end
+    elseif m.name then
+        GameTooltip:AddLine(m.name, 1, 1, 1)
+    end
     if m.gear == "loading" then
         GameTooltip:AddLine(Text.Get("readyLoading"), TIP_UNKNOWN[1], TIP_UNKNOWN[2], TIP_UNKNOWN[3], true)
     else
@@ -467,7 +801,9 @@ local function overview(frame)
     hovered = line
     line.frame:SetLit(true)
     GameTooltip:SetOwner(frame, "ANCHOR_RIGHT")
-    GameTooltip:SetText(line.member.name or Text.Get("readyTitle"))
+    local shownName, masked = displayMemberName(line.member)
+    local tipTitle = (shownName and shownName ~= "") and shownName or (masked and "-" or Text.Get("readyTitle"))
+    GameTooltip:SetText(tipTitle)
     for i = 2, 4 do
         local color = line.color[i]
         local value = line.text[i]
@@ -880,14 +1216,28 @@ local function ppStr(v)
     return v
 end
 
+local function ppBool(v)
+    if ppSecret(v) then return nil end
+    if type(v) == "boolean" then return v end
+    if type(v) == "number" then return v ~= 0 end
+    return nil
+end
+
+local function ppApi(nsName, fnName)
+    local t = rawget(_G, nsName)
+    if fnName == nil then return t end
+    if type(t) ~= "table" then return nil end
+    return rawget(t, fnName)
+end
+
 local function ppItemName(itemID)
-    local ci = rawget(_G, "C_Item")
-    if type(ci) == "table" and type(ci.GetItemNameByID) == "function" then
-        local ok, n = pcall(ci.GetItemNameByID, itemID)
+    local ci = ppApi("C_Item", "GetItemNameByID")
+    if type(ci) == "function" then
+        local ok, n = pcall(ci, itemID)
         local s = ok and ppStr(n) or nil
         if s then return s end
     end
-    local gii = rawget(_G, "GetItemInfo")
+    local gii = ppApi("GetItemInfo")
     if type(gii) == "function" then
         local ok, n = pcall(gii, itemID)
         local s = ok and ppStr(n) or nil
@@ -898,10 +1248,9 @@ end
 
 local function ppBagItemCounts()
     local counts = {}
-    local cc = rawget(_G, "C_Container")
-    local numSlotsFn = type(cc) == "table" and cc.GetContainerNumSlots or rawget(_G, "GetContainerNumSlots")
-    local itemInfoFn = type(cc) == "table" and cc.GetContainerItemInfo or nil
-    local itemIDFn = type(cc) == "table" and cc.GetContainerItemID or rawget(_G, "GetContainerItemID")
+    local numSlotsFn = ppApi("C_Container", "GetContainerNumSlots") or ppApi("GetContainerNumSlots")
+    local itemInfoFn = ppApi("C_Container", "GetContainerItemInfo")
+    local itemIDFn = ppApi("C_Container", "GetContainerItemID") or ppApi("GetContainerItemID")
     if type(numSlotsFn) == "function" then
         for bag = 0, 4 do
             local okS, slots = pcall(numSlotsFn, bag)
@@ -926,6 +1275,360 @@ local function ppBagItemCounts()
         end
     end
     return counts
+end
+
+local ATTUNEMENT_DEFS = {
+    { key = "onyxia", group = "raid", nameKey = "attuneOnyxia", mapID = 249, items = { 16309 }, quests = { 6502, 6602 } },
+    { key = "mc",     group = "raid", nameKey = "attuneMC",     mapID = 409, quests = { 7848 } },
+    { key = "bwl",    group = "raid", nameKey = "attuneBWL",    mapID = 469, quests = { 7761 } },
+    { key = "naxx",   group = "raid", nameKey = "attuneNaxx",   mapID = 533, quests = { 9121, 9122, 9123 } },
+    { key = "ubrs",   group = "key",  nameKey = "attuneUBRS",   items = { 12344 } },
+    { key = "scholo", group = "key",  nameKey = "attuneScholo", mapID = 289, items = { 13704 }, quests = { 5511, 5514 } },
+    { key = "strat",  group = "key",  nameKey = "attuneStrat",  mapID = 329, items = { 12382 } },
+    { key = "dm",     group = "key",  nameKey = "attuneDM",     mapID = 429, items = { 18249 } },
+    { key = "brd",    group = "key",  nameKey = "attuneBRD",    mapID = 230, items = { 11000 } },
+}
+
+local function ppFormatReset(seconds)
+    local sec = ppNum(seconds)
+    if not sec or sec <= 0 then return nil end
+    sec = min(floor(sec), 365 * 86400)
+    if sec >= 86400 then
+        local d = floor(sec / 86400)
+        local h = floor((sec % 86400) / 3600)
+        if h > 0 then return Text.Get("prePullTimeDH", d, h) end
+        return Text.Get("prePullTimeD", d)
+    elseif sec >= 3600 then
+        local h = floor(sec / 3600)
+        local m = floor((sec % 3600) / 60)
+        if m > 0 then return Text.Get("prePullTimeHM", h, m) end
+        return Text.Get("prePullTimeH", h)
+    else
+        local m = max(1, ceil(sec / 60))
+        return Text.Get("prePullTimeM", m)
+    end
+end
+
+local function ppMatchesClientLocale()
+    local getLoc = ppApi("GetLocale")
+    if type(getLoc) ~= "function" then return false end
+    local ok, loc = pcall(getLoc)
+    loc = ok and ppStr(loc) or nil
+    if not loc then return false end
+    local active = Text and Text.Language and Text.Language() or loc
+    if loc == "enGB" then loc = "enUS" elseif loc == "esMX" then loc = "esES" end
+    return loc == active
+end
+
+local function ppInstanceName(def)
+    if def.mapID and ppMatchesClientLocale() then
+        local zoneFn = ppApi("GetRealZoneText")
+        if type(zoneFn) == "function" then
+            local ok, z = pcall(zoneFn, def.mapID)
+            local s = ok and ppStr(z) or nil
+            if s then return s end
+        end
+    end
+    return Text.Get(def.nameKey)
+end
+
+local function ppQuestCompleted(questID)
+    if type(questID) ~= "number" then return false end
+    local cFn = ppApi("C_QuestLog", "IsQuestFlaggedCompleted")
+    if type(cFn) == "function" then
+        local ok, done = pcall(cFn, questID)
+        if ok and ppBool(done) == true then return true end
+    end
+    local gFn = ppApi("IsQuestFlaggedCompleted")
+    if type(gFn) == "function" then
+        local ok, done = pcall(gFn, questID)
+        if ok and ppBool(done) == true then return true end
+    end
+    return false
+end
+
+local function ppKeyringItemCounts()
+    local counts = {}
+    local enumTbl = rawget(_G, "Enum")
+    local bagIdx = type(enumTbl) == "table" and rawget(enumTbl, "BagIndex") or nil
+    local keyringBag = (type(bagIdx) == "table" and ppNum(rawget(bagIdx, "Keyring"))) or -2
+    local numSlotsFn = ppApi("C_Container", "GetContainerNumSlots") or ppApi("GetContainerNumSlots")
+    local itemInfoFn = ppApi("C_Container", "GetContainerItemInfo")
+    local itemIDFn = ppApi("C_Container", "GetContainerItemID") or ppApi("GetContainerItemID")
+    if type(numSlotsFn) ~= "function" then return counts end
+    local okS, slots = pcall(numSlotsFn, keyringBag)
+    slots = okS and ppNum(slots) or 0
+    slots = min(max(0, floor(slots)), 64)
+    for slot = 1, slots do
+        local id, qty
+        if type(itemInfoFn) == "function" then
+            local okI, info = pcall(itemInfoFn, keyringBag, slot)
+            if okI and type(info) == "table" and not ppSecret(info) then
+                id = ppNum(info.itemID)
+                qty = ppNum(info.stackCount) or 1
+            end
+        elseif type(itemIDFn) == "function" then
+            local okI, rawID = pcall(itemIDFn, keyringBag, slot)
+            id = okI and ppNum(rawID) or nil
+            qty = 1
+        end
+        if id and id > 0 then
+            counts[id] = (counts[id] or 0) + max(1, qty or 1)
+        end
+    end
+    return counts
+end
+
+local function ppKeyItemCount(bagCounts, keyringCounts, itemID)
+    local count = (bagCounts and bagCounts[itemID] or 0) + (keyringCounts and keyringCounts[itemID] or 0)
+    local cCount = ppApi("C_Item", "GetItemCount")
+    if type(cCount) == "function" then
+        local ok, c = pcall(cCount, itemID, false)
+        local n = ok and ppNum(c) or 0
+        if n > count then count = n end
+    end
+    local gCount = ppApi("GetItemCount")
+    if type(gCount) == "function" then
+        local ok, c = pcall(gCount, itemID, false)
+        local n = ok and ppNum(c) or 0
+        if n > count then count = n end
+    end
+    if count == 0 then
+        local eqFn = ppApi("C_Item", "IsEquippedItem") or ppApi("IsEquippedItem")
+        if type(eqFn) == "function" then
+            local ok, eq = pcall(eqFn, itemID)
+            if ok and ppBool(eq) == true then count = 1 end
+        end
+    end
+    return count
+end
+
+local function ppBankKeyItemCount(itemID)
+    local count = 0
+    local cCount = ppApi("C_Item", "GetItemCount")
+    if type(cCount) == "function" then
+        local ok, c = pcall(cCount, itemID, true)
+        local n = ok and ppNum(c) or 0
+        if n > count then count = n end
+    end
+    local gCount = ppApi("GetItemCount")
+    if type(gCount) == "function" then
+        local ok, c = pcall(gCount, itemID, true)
+        local n = ok and ppNum(c) or 0
+        if n > count then count = n end
+    end
+    return count
+end
+
+function ReadinessWindow.CollectLockouts()
+    local entries = {}
+    local raidCount = 0
+    local numFn = ppApi("GetNumSavedInstances")
+    local infoFn = ppApi("GetSavedInstanceInfo")
+    if type(numFn) == "function" and type(infoFn) == "function" then
+        local okN, total = pcall(numFn)
+        total = okN and ppNum(total) or 0
+        total = min(max(0, floor(total)), 200)
+        for i = 1, total do
+            local ok, name, id, reset, _, locked, extended, _, isRaid, maxPlayers, difficultyName, numEncounters, encounterProgress = pcall(infoFn, i)
+            if ok then
+                local cleanName = ppStr(name)
+                local isLocked = ppBool(locked) == true
+                local isExtended = ppBool(extended) == true
+                local resetSec = ppNum(reset)
+                if cleanName and (isLocked or isExtended or (resetSec ~= nil and resetSec > 0)) then
+                    local sec = resetSec and max(0, floor(resetSec)) or 0
+                    local raidFlag = ppBool(isRaid) == true
+                    if raidFlag then raidCount = raidCount + 1 end
+                    local numEnc = ppNum(numEncounters)
+                    local encProg = ppNum(encounterProgress)
+                    local progressText = nil
+                    if numEnc and numEnc > 0 and encProg and encProg >= 0 then
+                        numEnc = min(floor(numEnc), 999)
+                        encProg = min(max(0, floor(encProg)), 999)
+                        progressText = format("%d/%d", encProg, numEnc)
+                    else
+                        numEnc, encProg = nil, nil
+                    end
+                    entries[#entries + 1] = {
+                        name = cleanName,
+                        id = ppNum(id),
+                        reset = sec,
+                        resetText = ppFormatReset(sec),
+                        locked = isLocked,
+                        extended = isExtended,
+                        isRaid = raidFlag,
+                        maxPlayers = ppNum(maxPlayers),
+                        difficultyName = ppStr(difficultyName),
+                        numEncounters = numEnc,
+                        encounterProgress = encProg,
+                        progressText = progressText,
+                    }
+                end
+            end
+        end
+    end
+
+    if #entries > 1 then
+        sort(entries, function(a, b)
+            if a.isRaid ~= b.isRaid then return a.isRaid end
+            if a.name ~= b.name then return a.name < b.name end
+            return (a.reset or 0) < (b.reset or 0)
+        end)
+    end
+
+    local count = #entries
+    local summaryText
+    if count == 0 then
+        summaryText = Text.Get("prePullLockoutNone")
+    elseif count == 1 then
+        local e = entries[1]
+        local detail = e.name
+        if e.progressText and e.resetText then
+            detail = e.name .. " (" .. e.progressText .. " · " .. e.resetText .. ")"
+        elseif e.progressText then
+            detail = e.name .. " (" .. e.progressText .. ")"
+        elseif e.resetText then
+            detail = e.name .. " (" .. e.resetText .. ")"
+        end
+        summaryText = Text.Get("prePullLockoutOne", detail)
+    else
+        local e = entries[1]
+        local head = e.progressText and (e.name .. " (" .. e.progressText .. ")") or e.name
+        summaryText = Text.Get("prePullLockoutMany", head, count - 1)
+    end
+
+    return {
+        entries = entries,
+        count = count,
+        raidCount = raidCount,
+        summaryText = summaryText,
+    }
+end
+
+function ReadinessWindow.CollectAttunements(bagCounts)
+    local bags = type(bagCounts) == "table" and bagCounts or ppBagItemCounts()
+    local keyring = ppKeyringItemCounts()
+    local raids, keys = {}, {}
+    local raidsDone, keysDone = 0, 0
+
+    for i = 1, #ATTUNEMENT_DEFS do
+        local def = ATTUNEMENT_DEFS[i]
+        local questDone = false
+        if def.quests then
+            for q = 1, #def.quests do
+                if ppQuestCompleted(def.quests[q]) then
+                    questDone = true
+                    break
+                end
+            end
+        end
+        local itemCount = 0
+        local primaryItem = def.items and def.items[1] or nil
+        if def.items then
+            for k = 1, #def.items do
+                itemCount = itemCount + ppKeyItemCount(bags, keyring, def.items[k])
+            end
+        end
+        local done = questDone or (itemCount > 0)
+        local inBank = false
+        if not done and def.items then
+            for k = 1, #def.items do
+                if ppBankKeyItemCount(def.items[k]) > 0 then
+                    inBank = true
+                    break
+                end
+            end
+        end
+        local rec = {
+            key = def.key,
+            group = def.group,
+            name = ppInstanceName(def),
+            done = done,
+            questDone = questDone,
+            itemCount = itemCount,
+            inBank = inBank,
+            itemID = primaryItem,
+        }
+        if def.group == "raid" then
+            raids[#raids + 1] = rec
+            if done then raidsDone = raidsDone + 1 end
+        else
+            keys[#keys + 1] = rec
+            if done then keysDone = keysDone + 1 end
+        end
+    end
+
+    local raidsTotal, keysTotal = #raids, #keys
+    local totalDone = raidsDone + keysDone
+    local totalCount = raidsTotal + keysTotal
+    local summaryText
+    if raidsDone == raidsTotal and raidsTotal > 0 then
+        summaryText = Text.Get("prePullAttuneRaidsDone", raidsDone, raidsTotal, keysDone, keysTotal)
+    else
+        summaryText = Text.Get("prePullAttuneSummary", raidsDone, raidsTotal, keysDone, keysTotal)
+    end
+
+    return {
+        raids = raids,
+        keys = keys,
+        raidsDone = raidsDone,
+        raidsTotal = raidsTotal,
+        keysDone = keysDone,
+        keysTotal = keysTotal,
+        totalDone = totalDone,
+        totalCount = totalCount,
+        summaryText = summaryText,
+    }
+end
+
+function ReadinessWindow.HasQuestProgress()
+    local q = rawget(_G, "BayzUI_Quest")
+    if type(q) == "table" and type(rawget(q, "OpenProgress")) == "function" then return true end
+    return type(ppApi("SlashCmdList", "BAYZUIQUEST")) == "function"
+end
+
+function ReadinessWindow.OpenQuestProgress()
+    local q = rawget(_G, "BayzUI_Quest")
+    local openFn = type(q) == "table" and rawget(q, "OpenProgress") or nil
+    if type(openFn) == "function" then
+        local ok = pcall(openFn)
+        if ok then return true, Text.Get("prePullOpenedQuest") end
+    end
+    local slash = ppApi("SlashCmdList", "BAYZUIQUEST")
+    if type(slash) == "function" then
+        local ok = pcall(slash, "progress")
+        if ok then return true, Text.Get("prePullOpenedQuest") end
+    end
+    return false, Text.Get("prePullNoQuest")
+end
+
+function ReadinessWindow.HasDungeonGuide()
+    local dg = rawget(_G, "BayzUI_DungeonGuide")
+    if type(dg) == "table" and (type(rawget(dg, "ShowMap")) == "function" or type(rawget(dg, "ToggleMap")) == "function") then
+        return true
+    end
+    return type(ppApi("SlashCmdList", "BAYZUIDUNGEONGUIDE")) == "function"
+end
+
+function ReadinessWindow.OpenDungeonGuide()
+    local dg = rawget(_G, "BayzUI_DungeonGuide")
+    if type(dg) == "table" then
+        local showFn = rawget(dg, "ShowMap")
+        if type(showFn) == "function" and pcall(showFn) then
+            return true, Text.Get("prePullOpenedDungeonGuide")
+        end
+        local toggleFn = rawget(dg, "ToggleMap")
+        if type(toggleFn) == "function" and pcall(toggleFn) then
+            return true, Text.Get("prePullOpenedDungeonGuide")
+        end
+    end
+    local slash = ppApi("SlashCmdList", "BAYZUIDUNGEONGUIDE")
+    if type(slash) == "function" then
+        local ok = pcall(slash, "")
+        if ok then return true, Text.Get("prePullOpenedDungeonGuide") end
+    end
+    return false, Text.Get("prePullNoDungeonGuide")
 end
 
 local function ppBagCountFor(bagCounts, itemID)
@@ -1179,6 +1882,9 @@ function ReadinessWindow.RunPrePullAudit()
     if not enchOk then issues = issues + 1 end
     if not buffOk then issues = issues + 1 end
 
+    local lockouts = ReadinessWindow.CollectLockouts()
+    local attunements = ReadinessWindow.CollectAttunements(bagCounts)
+
     return {
         inCombat = inCombat,
         issues = issues,
@@ -1190,6 +1896,8 @@ function ReadinessWindow.RunPrePullAudit()
         enchants = { ok = enchOk, done = enchDone, worn = enchWorn, missing = missingEnchants },
         classBuffs = { ok = buffOk, raidCount = raidBuffCount, missing = missingBuffNames },
         missingConsumables = missingConsumables,
+        lockouts = lockouts,
+        attunements = attunements,
     }
 end
 
@@ -1274,8 +1982,71 @@ local function prePullRowTip(rowFrame)
     local kind = rowFrame.ppKind
     local a = lastAudit
     if not a or not GameTooltip then return end
+    local setLit = type(rowFrame) == "table" and rawget(rowFrame, "SetLit") or nil
+    if type(setLit) == "function" then setLit(rowFrame, true) end
     GameTooltip:SetOwner(rowFrame, "ANCHOR_RIGHT")
-    if kind == "enchants" then
+    if kind == "lockouts" then
+        local lo = a.lockouts or ReadinessWindow.CollectLockouts()
+        GameTooltip:SetText(Text.Get("prePullLockoutTitle"))
+        if not lo.entries or #lo.entries == 0 then
+            GameTooltip:AddLine(Text.Get("prePullLockoutNoneTip"), COLORS.yes[1], COLORS.yes[2], COLORS.yes[3], true)
+        else
+            for i = 1, #lo.entries do
+                local e = lo.entries[i]
+                local left = e.name
+                if e.extended then
+                    left = left .. " (" .. Text.Get("prePullLockoutExt") .. ")"
+                end
+                local right
+                if e.progressText and e.resetText then
+                    right = e.progressText .. " · " .. e.resetText
+                elseif e.progressText then
+                    right = e.progressText
+                elseif e.resetText then
+                    right = e.resetText
+                else
+                    right = Text.Get("prePullLockoutLocked")
+                end
+                local lr, lg, lb = 0.72, 0.85, 0.96
+                if e.isRaid then lr, lg, lb = PALETTE.accent[1], PALETTE.accent[2], PALETTE.accent[3] end
+                local cleared = e.numEncounters and e.numEncounters > 0 and e.encounterProgress and e.encounterProgress >= e.numEncounters
+                local rc = cleared and COLORS.yes or COLORS.partial
+                GameTooltip:AddDoubleLine(left, right, lr, lg, lb, rc[1], rc[2], rc[3])
+            end
+        end
+    elseif kind == "attunements" then
+        local at = a.attunements or ReadinessWindow.CollectAttunements()
+        GameTooltip:SetText(Text.Get("prePullAttuneTitle"))
+        GameTooltip:AddLine(Text.Get("prePullAttuneRaidsHead"), PALETTE.accent[1], PALETTE.accent[2], PALETTE.accent[3])
+        for i = 1, #at.raids do
+            local r = at.raids[i]
+            local status, col
+            if r.done then
+                status, col = Text.Get("prePullAttuneDone"), COLORS.yes
+            elseif r.inBank then
+                status, col = Text.Get("prePullAttuneInBank"), COLORS.elixir
+            else
+                status, col = Text.Get("prePullAttuneIncomplete"), COLORS.no
+            end
+            local lr, lg, lb = r.done and 1 or 0.78, r.done and 1 or 0.82, r.done and 1 or 0.86
+            GameTooltip:AddDoubleLine(r.name, status, lr, lg, lb, col[1], col[2], col[3])
+        end
+        GameTooltip:AddLine(" ")
+        GameTooltip:AddLine(Text.Get("prePullAttuneKeysHead"), PALETTE.accent[1], PALETTE.accent[2], PALETTE.accent[3])
+        for i = 1, #at.keys do
+            local k = at.keys[i]
+            local status, col
+            if k.done then
+                status, col = Text.Get("prePullKeyOwned"), COLORS.yes
+            elseif k.inBank then
+                status, col = Text.Get("prePullAttuneInBank"), COLORS.elixir
+            else
+                status, col = Text.Get("prePullKeyMissing"), COLORS.no
+            end
+            local lr, lg, lb = k.done and 1 or 0.78, k.done and 1 or 0.82, k.done and 1 or 0.86
+            GameTooltip:AddDoubleLine(k.name, status, lr, lg, lb, col[1], col[2], col[3])
+        end
+    elseif kind == "enchants" then
         GameTooltip:SetText(Text.Get("prePullEnchants"))
         if #a.enchants.missing == 0 then
             GameTooltip:AddLine(Text.Get("readyAllEnchanted"), 0.51, 0.88, 0.59, true)
@@ -1293,8 +2064,14 @@ local function prePullRowTip(rowFrame)
         if d.state == "elsewhere" and d.altCount then
             GameTooltip:AddLine(Text.Get("prePullAltStock", d.altCount), 0.46, 0.84, 0.96, true)
             if type(d.holders) == "table" then
+                local Privacy = ns.Privacy
                 for who, cnt in pairs(d.holders) do
-                    GameTooltip:AddDoubleLine(tostring(who), tostring(cnt), 0.72, 0.85, 0.96, 1, 1, 1)
+                    local holderName = tostring(who)
+                    if Privacy and Privacy.TransformPrimary then
+                        local maskedWho, ch = Privacy.TransformPrimary(nil, holderName, "meters", false)
+                        if ch then holderName = (maskedWho and maskedWho ~= "") and maskedWho or "-" end
+                    end
+                    GameTooltip:AddDoubleLine(holderName, tostring(cnt), 0.72, 0.85, 0.96, 1, 1, 1)
                 end
             end
         elseif d.state == "in_bags" then
@@ -1312,9 +2089,40 @@ local function prePullRowTip(rowFrame)
     Widgets.TipName(GameTooltip)
 end
 
+local function prePullBridgeTip(btn)
+    if not GameTooltip then return end
+    GameTooltip:SetOwner(btn, "ANCHOR_RIGHT")
+    if btn.ppBridge == "quest" then
+        GameTooltip:SetText(Text.Get("prePullQuestBtn"))
+        GameTooltip:AddLine(Text.Get("prePullQuestTip"), 1, 1, 1, true)
+        if not ReadinessWindow.HasQuestProgress() then
+            GameTooltip:AddLine(Text.Get("prePullNoQuest"), COLORS.partial[1], COLORS.partial[2], COLORS.partial[3], true)
+        end
+    elseif btn.ppBridge == "dungeon" then
+        GameTooltip:SetText(Text.Get("prePullDungeonBtn"))
+        GameTooltip:AddLine(Text.Get("prePullDungeonTip"), 1, 1, 1, true)
+        if not ReadinessWindow.HasDungeonGuide() then
+            GameTooltip:AddLine(Text.Get("prePullNoDungeonGuide"), COLORS.partial[1], COLORS.partial[2], COLORS.partial[3], true)
+        end
+    end
+    Widgets.TipName(GameTooltip)
+end
+
 local function prePullRowUntip(rowFrame)
+    local setLit = type(rowFrame) == "table" and rawget(rowFrame, "SetLit") or nil
+    if type(setLit) == "function" then setLit(rowFrame, false) end
     if GameTooltip and GameTooltip:IsOwned(rowFrame) then GameTooltip:Hide() end
 end
+
+local PREPULL_WIDTH = 404
+local PREPULL_INNER_W = PREPULL_WIDTH - 24
+local PREPULL_ROW_TOP = 68
+local PREPULL_ROW_STEP = 28
+local PREPULL_SUMMARY_GAP = 8
+local PREPULL_SUMMARY_H = 60
+local PREPULL_BRIDGE_W = 96
+local PREPULL_BRIDGE_H = 20
+local PREPULL_FOOTER_H = 68
 
 local PREPULL_ROW_DEFS = {
     { key = "durability", title = "prePullDurability" },
@@ -1325,6 +2133,23 @@ local PREPULL_ROW_DEFS = {
     { key = "enchants",   title = "prePullEnchants" },
     { key = "classBuffs", title = "prePullClassBuffs" },
 }
+
+local function prePullPanelHeight()
+    return PREPULL_ROW_TOP + (#PREPULL_ROW_DEFS * PREPULL_ROW_STEP)
+        + PREPULL_SUMMARY_GAP + PREPULL_SUMMARY_H + PREPULL_FOOTER_H
+end
+
+local lastRaidInfoAt = -100
+local function requestRaidInfoSafe(force)
+    if Core.InCombat() then return end
+    local now = GetTime() or 0
+    if not force and (now - lastRaidInfoAt) < 15 then return end
+    local fn = ppApi("RequestRaidInfo")
+    if type(fn) == "function" then
+        lastRaidInfoAt = now
+        pcall(fn)
+    end
+end
 
 refreshPrePull = function()
     if not prePullPanel or not prePullPanel:IsShown() then return end
@@ -1342,11 +2167,11 @@ refreshPrePull = function()
 
     local function setRow(idx, ok, statusText, color, reserveBtn, dotColor)
         local r = prePullPanel.rows[idx]
-        r.name:SetText(Text.Get(PREPULL_ROW_DEFS[idx].title))
+        Core.Fit(r.name, Text.Get(PREPULL_ROW_DEFS[idx].title), 94, nil, SMALLEST)
         local dc = dotColor or (ok and COLORS.yes or color)
         r.dot:SetColorTexture(dc[1], dc[2], dc[3], 1)
         r.val:SetTextColor(color[1], color[2], color[3])
-        Core.Fit(r.val, statusText, reserveBtn and 158 or 210, nil, SMALLEST)
+        Core.Fit(r.val, statusText, reserveBtn and 186 or 240, nil, SMALLEST)
     end
 
     setRow(1, a.durability.ok,
@@ -1397,6 +2222,38 @@ refreshPrePull = function()
         or Text.Get("prePullBuffMiss", concat(a.classBuffs.missing, ", "))
     setRow(7, a.classBuffs.ok, buffTxt, a.classBuffs.ok and COLORS.yes or COLORS.partial, false)
 
+    local lo = a.lockouts
+    if prePullPanel.lockoutRow and lo then
+        local loCol = lo.count == 0 and COLORS.yes or COLORS.partial
+        prePullPanel.lockoutRow.dot:SetColorTexture(loCol[1], loCol[2], loCol[3], 1)
+        prePullPanel.lockoutRow.val:SetTextColor(loCol[1], loCol[2], loCol[3])
+        Core.Fit(prePullPanel.lockoutRow.val, lo.summaryText, PREPULL_INNER_W - PREPULL_BRIDGE_W - 30, nil, SMALLEST)
+    end
+
+    local at = a.attunements
+    if prePullPanel.attuneRow and at then
+        local atCol
+        if at.totalDone == 0 then
+            atCol = COLORS.unknown
+        elseif at.raidsDone == at.raidsTotal and at.keysDone == at.keysTotal then
+            atCol = COLORS.yes
+        else
+            atCol = COLORS.partial
+        end
+        prePullPanel.attuneRow.dot:SetColorTexture(atCol[1], atCol[2], atCol[3], 1)
+        prePullPanel.attuneRow.val:SetTextColor(atCol[1], atCol[2], atCol[3])
+        Core.Fit(prePullPanel.attuneRow.val, at.summaryText, PREPULL_INNER_W - PREPULL_BRIDGE_W - 30, nil, SMALLEST)
+    end
+
+    if prePullPanel.dgBtn then
+        prePullPanel.dgBtn:SetLabel(Text.Get("prePullDungeonBtn"))
+        prePullPanel.dgBtn:SetAlpha(ReadinessWindow.HasDungeonGuide() and 1 or 0.65)
+    end
+    if prePullPanel.questBtn then
+        prePullPanel.questBtn:SetLabel(Text.Get("prePullQuestBtn"))
+        prePullPanel.questBtn:SetAlpha(ReadinessWindow.HasQuestProgress() and 1 or 0.65)
+    end
+
     local missCount = #a.missingConsumables
     if missCount > 0 and not a.inCombat then
         prePullPanel.cartBtn:SetLabel(Text.Get("prePullCartBtn", missCount))
@@ -1406,6 +2263,19 @@ refreshPrePull = function()
         prePullPanel.cartBtn:SetUsable(false)
     end
     if prePullPanel.refreshBtn then prePullPanel.refreshBtn:SetLabel(Text.Get("prePullRefresh")) end
+
+    if GameTooltip then
+        if prePullPanel.lockoutRow and GameTooltip:IsOwned(prePullPanel.lockoutRow.frame) then
+            prePullRowTip(prePullPanel.lockoutRow.frame)
+        elseif prePullPanel.attuneRow and GameTooltip:IsOwned(prePullPanel.attuneRow.frame) then
+            prePullRowTip(prePullPanel.attuneRow.frame)
+        elseif prePullPanel.dgBtn and GameTooltip:IsOwned(prePullPanel.dgBtn) then
+            prePullBridgeTip(prePullPanel.dgBtn)
+        elseif prePullPanel.questBtn and GameTooltip:IsOwned(prePullPanel.questBtn) then
+            prePullBridgeTip(prePullPanel.questBtn)
+        end
+    end
+
     syncSecureButtons()
 end
 
@@ -1419,7 +2289,10 @@ local prePullWatching = false
 local function onPrePullEvent()
     if prePullPanel and prePullPanel:IsShown() then refreshPrePull() end
 end
-local PREPULL_EVENTS = { "BAG_UPDATE_DELAYED", "UPDATE_INVENTORY_DURABILITY", "PLAYER_EQUIPMENT_CHANGED", "PLAYER_REGEN_ENABLED" }
+local PREPULL_EVENTS = {
+    "BAG_UPDATE_DELAYED", "UPDATE_INVENTORY_DURABILITY", "PLAYER_EQUIPMENT_CHANGED",
+    "PLAYER_REGEN_ENABLED", "UPDATE_INSTANCE_INFO", "QUEST_TURNED_IN",
+}
 
 local function watchPrePull(on)
     on = on and true or false
@@ -1434,7 +2307,7 @@ local function buildPrePullPanel()
     if prePullPanel then return prePullPanel end
     local p = CreateFrame("Frame", PREPULL_NAME, UIParent)
     p:Hide()
-    p:SetSize(368, 344)
+    p:SetSize(PREPULL_WIDTH, prePullPanelHeight())
     p:SetPoint("CENTER", UIParent, "CENTER", 0, 0)
     p:SetFrameStrata("DIALOG")
     p:SetClampedToScreen(true)
@@ -1444,7 +2317,8 @@ local function buildPrePullPanel()
     if type(look) == "table" and type(look.WindowRim) == "function" then look.WindowRim(p) end
     local special = rawget(_G, "UISpecialFrames")
     if type(special) == "table" then special[#special + 1] = PREPULL_NAME end
-    if BayzUI_GamePad and BayzUI_GamePad.RegisterWindow then BayzUI_GamePad.RegisterWindow(p, {}) end
+    local gp = rawget(_G, "BayzUI_GamePad")
+    if type(gp) == "table" and type(rawget(gp, "RegisterWindow")) == "function" then gp.RegisterWindow(p, {}) end
 
     p.header = Widgets.Header(p, Text.Get("prePullTitle"), "", function()
         syncSecureButtons()
@@ -1453,13 +2327,16 @@ local function buildPrePullPanel()
     p.close:SetPoint("TOPRIGHT", p.header, "TOPRIGHT", -12, -12)
     p.refreshBtn = Widgets.Button(p.header, 64, 22, Text.Get("prePullRefresh"))
     p.refreshBtn:SetPoint("RIGHT", p.close, "LEFT", -6, 0)
-    p.refreshBtn:SetScript("OnClick", function() refreshPrePull() end)
+    p.refreshBtn:SetScript("OnClick", function()
+        requestRaidInfoSafe(true)
+        refreshPrePull()
+    end)
 
     p.rows = {}
     for i = 1, #PREPULL_ROW_DEFS do
         local def = PREPULL_ROW_DEFS[i]
-        local rowFrame = Widgets.Row(p, 344, 26)
-        rowFrame:SetPoint("TOPLEFT", p, "TOPLEFT", 12, -68 - (i - 1) * 28)
+        local rowFrame = Widgets.Row(p, PREPULL_INNER_W, 26)
+        rowFrame:SetPoint("TOPLEFT", p, "TOPLEFT", 12, -PREPULL_ROW_TOP - (i - 1) * PREPULL_ROW_STEP)
         rowFrame.ppKind = def.key
         rowFrame.ppTitleKey = def.title
         rowFrame:EnableMouse(true)
@@ -1487,26 +2364,76 @@ local function buildPrePullPanel()
         p.rows[i] = { frame = rowFrame, dot = dot, name = name, val = val }
     end
 
-    p.statusNote = Widgets.Label(p, "", "muted")
-    p.statusNote:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 14, 50)
-    p.statusNote:SetWidth(340)
-    p.statusNote:SetWordWrap(false)
+    local stripY = -(PREPULL_ROW_TOP + (#PREPULL_ROW_DEFS * PREPULL_ROW_STEP) + PREPULL_SUMMARY_GAP - 2)
+    local strip = CreateFrame("Frame", nil, p)
+    strip:SetSize(PREPULL_INNER_W, PREPULL_SUMMARY_H)
+    strip:SetPoint("TOPLEFT", p, "TOPLEFT", 12, stripY)
+    Widgets.Surface(strip, "card")
+    p.summaryStrip = strip
 
-    p.cartBtn = Widgets.Button(p, 344, 26, Text.Get("prePullCartNone"))
-    p.cartBtn:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 12, 12)
-    p.cartBtn:SetScript("OnClick", function()
-        local ok, _, msg = ReadinessWindow.PushMissingToCart()
+    local function showStatusNote(ok, msg)
         p.statusNote:SetText(msg or "")
         if ok then
             p.statusNote:SetTextColor(COLORS.yes[1], COLORS.yes[2], COLORS.yes[3])
         else
             p.statusNote:SetTextColor(COLORS.partial[1], COLORS.partial[2], COLORS.partial[3])
         end
+    end
+
+    local function makeSummaryRow(yOffset, kind, bridgeKey, btnLabelKey, onBridge)
+        local rowFrame = Widgets.Row(strip, PREPULL_INNER_W - 8, 24)
+        rowFrame:SetPoint("TOPLEFT", strip, "TOPLEFT", 4, yOffset)
+        rowFrame.ppKind = kind
+        rowFrame:EnableMouse(true)
+        rowFrame:SetScript("OnEnter", prePullRowTip)
+        rowFrame:SetScript("OnLeave", prePullRowUntip)
+        rowFrame:SetScript("OnHide", prePullRowUntip)
+
+        local bg = rowFrame:CreateTexture(nil, "BACKGROUND")
+        bg:SetAllPoints(rowFrame)
+        bg:SetColorTexture(1, 1, 1, kind == "attunements" and 0.035 or 0.015)
+
+        local dot = rowFrame:CreateTexture(nil, "ARTWORK")
+        dot:SetSize(4, 14)
+        dot:SetPoint("LEFT", rowFrame, "LEFT", 4, 0)
+
+        local val = Widgets.Label(rowFrame, "", "body")
+        val:SetPoint("LEFT", dot, "RIGHT", 7, 0)
+        val:SetWordWrap(false)
+
+        local btn = Widgets.Button(rowFrame, PREPULL_BRIDGE_W, PREPULL_BRIDGE_H, Text.Get(btnLabelKey))
+        btn:SetPoint("RIGHT", rowFrame, "RIGHT", -2, 0)
+        btn.ppBridge = bridgeKey
+        btn:SetScript("OnClick", function()
+            local ok, msg = onBridge()
+            showStatusNote(ok, msg)
+        end)
+        btn:SetScript("OnEnter", prePullBridgeTip)
+        btn:SetScript("OnLeave", prePullRowUntip)
+        btn:SetScript("OnHide", prePullRowUntip)
+
+        return { frame = rowFrame, dot = dot, val = val, btn = btn }, btn
+    end
+
+    p.lockoutRow, p.dgBtn = makeSummaryRow(-4, "lockouts", "dungeon", "prePullDungeonBtn", ReadinessWindow.OpenDungeonGuide)
+    p.attuneRow, p.questBtn = makeSummaryRow(-32, "attunements", "quest", "prePullQuestBtn", ReadinessWindow.OpenQuestProgress)
+
+    p.statusNote = Widgets.Label(p, "", "muted")
+    p.statusNote:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 14, 46)
+    p.statusNote:SetWidth(PREPULL_INNER_W - 4)
+    p.statusNote:SetWordWrap(false)
+
+    p.cartBtn = Widgets.Button(p, PREPULL_INNER_W, 26, Text.Get("prePullCartNone"))
+    p.cartBtn:SetPoint("BOTTOMLEFT", p, "BOTTOMLEFT", 12, 12)
+    p.cartBtn:SetScript("OnClick", function()
+        local ok, _, msg = ReadinessWindow.PushMissingToCart()
+        showStatusNote(ok, msg)
     end)
 
     p:HookScript("OnShow", function()
         watchPrePull(true)
         p.statusNote:SetText("")
+        requestRaidInfoSafe(false)
         refreshPrePull()
     end)
     p:HookScript("OnHide", function()
@@ -1531,14 +2458,14 @@ function ReadinessWindow.OpenPrePull()
         local winScale = window.GetEffectiveScale and window:GetEffectiveScale()
         local uiScale = UIParent and UIParent.GetEffectiveScale and UIParent:GetEffectiveScale()
         local pScale = p.GetEffectiveScale and p:GetEffectiveScale()
-        local pW = p.GetWidth and p:GetWidth() or 368
+        local pW = p.GetWidth and p:GetWidth() or PREPULL_WIDTH
         local flipLeft = false
         if type(right) == "number" and not ppSecret(right)
             and type(uiW) == "number" and not ppSecret(uiW) and uiW > 0 then
             local ws = (type(winScale) == "number" and not ppSecret(winScale) and winScale > 0) and winScale or 1
             local us = (type(uiScale) == "number" and not ppSecret(uiScale) and uiScale > 0) and uiScale or 1
             local ps = (type(pScale) == "number" and not ppSecret(pScale) and pScale > 0) and pScale or us
-            local pw = (type(pW) == "number" and not ppSecret(pW) and pW > 0) and pW or 368
+            local pw = (type(pW) == "number" and not ppSecret(pW) and pW > 0) and pW or PREPULL_WIDTH
             if (right * (ws / us) + 6 + pw * (ps / us)) > (uiW - 12) then
                 flipLeft = true
             end
@@ -1608,6 +2535,13 @@ function ReadinessWindow.Start()
         end)
     end
     Core.OnOption("readyWarnMinutes", countdowns)
+    local Privacy = ns.Privacy
+    if Privacy and Privacy.OnChange then
+        Privacy.OnChange("ReadinessWindow", function()
+            for i = 1, #lines do lines[i].text[1] = nil end
+            refresh()
+        end)
+    end
     Core.On("READY_CHECK", onReadyCheckAutoPop)
     Core.On("PLAYER_ENTERING_WORLD", onInstanceAutoPop)
     Core.On("ZONE_CHANGED_NEW_AREA", onInstanceAutoPop)

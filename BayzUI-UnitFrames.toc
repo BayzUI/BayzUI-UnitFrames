@@ -48,6 +48,7 @@ Next\GameInspect.lua
 Next\GamePlates.lua
 Next\GameNative.lua
 Next\GameBridge.lua
+Next\Privacy.lua
 Next\Skeleton.lua
 Next\View.lua
 Next\Paint.lua

@@ -215,11 +215,31 @@ local function onQuestLog()
     if not Core.Waiting("PlateQuests.burst") then Core.After(BURST, "PlateQuests.burst", afterBurst) end
 end
 
+local BURST_SYNC = 2
+local burstAt, burstCount = -1, 0
+
 local function onAdded(_, token)
     if issecretvalue and issecretvalue(token) then return end
     if type(token) ~= "string" then return end
     local plate = GamePlates.PlateOf(token)
     if plate then cameFor[plate] = token end
+    if started and Core.Option("plateQuest") and Game.CanAttack(token) == true and Game.IsDead(token) ~= true then
+        local now = GetTime()
+        local guid = Game.GUID(token)
+        local at = guid and times[guid]
+        if not (at and now - at < KEEP) then
+            if now ~= burstAt then
+                burstAt, burstCount = now, 1
+            else
+                burstCount = burstCount + 1
+            end
+            if burstCount > BURST_SYNC then
+                enqueue(token, plate)
+                walkClock:Start()
+                return
+            end
+        end
+    end
     PlateQuests.Update(token)
 end
 

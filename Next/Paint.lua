@@ -662,6 +662,16 @@ local function onAccent(view)
     if own and view.token then accent(own, view.token) end
 end
 
+local function privacySurface(view, unit)
+    if view.pet or view.root == "pet" then return "pet" end
+    if view.root == "player" then return "self" end
+    if view.root == "party" then return "party" end
+    if view.root == "raid" then return "raid" end
+    local Privacy = ns.Privacy
+    if Privacy and Privacy.SurfaceForUnit then return Privacy.SurfaceForUnit(unit) end
+    return "target"
+end
+
 local function paintInfo(view, unit)
     local own = view.parts.info
     local rank = nil
@@ -684,7 +694,19 @@ local function paintInfo(view, unit)
             end
         end
     end
-    if rank and RANK_LOOK[rank] then
+    local Privacy = ns.Privacy
+    local maskedName, masked = nil, false
+    if Privacy and Privacy.TransformPrimary then
+        local surf = privacySurface(view, unit)
+        if Privacy.Active(surf) then
+            local isPet = (view.pet or view.root == "pet") and true or nil
+            maskedName, masked = Privacy.TransformPrimary(unit, Game.Name(unit), surf, isPet)
+        end
+    end
+    if masked then
+        rank = nil
+        own.name:SetText(maskedName or "")
+    elseif rank and RANK_LOOK[rank] then
         Game.WriteName(own.name, unit, nil, behindName(rank, own.markSize))
     else
         rank = nil
@@ -1428,6 +1450,7 @@ function Paint.CollectThreat(targetUnit)
     local fn = rawget(_G, "UnitDetailedThreatSituation")
     if type(fn) ~= "function" then return {} end
     targetUnit = targetUnit or "target"
+    if Game.Exists(targetUnit) ~= true then return {} end
     local units = { "player" }
     local inRaid = type(IsInRaid) == "function" and IsInRaid()
     local inGroup = type(IsInGroup) == "function" and IsInGroup()
@@ -1450,6 +1473,11 @@ function Paint.CollectThreat(targetUnit)
                     local val = plainNum(threatVal) or 0
                     if pct and pct > 0 then
                         local name = Game.Name(u) or u
+                        local Privacy = ns.Privacy
+                        if Privacy and Privacy.TransformPrimary then
+                            local maskedName, masked = Privacy.TransformPrimary(u, name, "meters", false)
+                            if masked then name = maskedName or "" end
+                        end
                         local classFile = Game.Class(u)
                         rows[#rows + 1] = {
                             unit = u,
@@ -1575,92 +1603,107 @@ local function ensureThreatMeter()
     return f
 end
 
-local threatWatching = false
-local THREAT_EVENTS = {
-    "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
-    "PLAYER_TARGET_CHANGED", "UNIT_THREAT_LIST_UPDATE",
-    "UNIT_THREAT_SITUATION_UPDATE", "GROUP_ROSTER_UPDATE",
-}
-local refreshThreatMeter
+local refreshThreatMeter, applyThreatMeterOption
+do
+    local threatWatching = false
+    local THREAT_EVENTS = {
+        "PLAYER_REGEN_DISABLED", "PLAYER_REGEN_ENABLED",
+        "PLAYER_TARGET_CHANGED", "UNIT_THREAT_LIST_UPDATE",
+        "UNIT_THREAT_SITUATION_UPDATE", "GROUP_ROSTER_UPDATE",
+    }
+    local lastThreatAt = -10
 
-local function tickThreatMeter()
-    refreshThreatMeter(false)
-end
-
-local function syncThreatClock(needPoll)
-    local want = Core.Option("threatMeter") == true
-        and (needPoll == true or Core.InCombat() or Game.InCombat("player") == true)
-    if want then
-        if not threatClock then
-            threatClock = Core.Clock("uf.threatMeter", 0.35, tickThreatMeter)
-        end
-        threatClock:Start()
-    elseif threatClock then
-        threatClock:Stop()
-    end
-end
-
-local function onThreatWake(event)
-    refreshThreatMeter(event == "PLAYER_REGEN_DISABLED")
-end
-
-local function setThreatWatch(on)
-    if on == threatWatching then return end
-    threatWatching = on
-    local fn = on and Core.On or Core.Off
-    for i = 1, #THREAT_EVENTS do
-        fn(THREAT_EVENTS[i], onThreatWake)
-    end
-end
-
-refreshThreatMeter = function(enteringCombat)
-    if Core.Option("threatMeter") ~= true then
-        if threatClock then threatClock:Stop() end
-        if threatFrame then threatFrame:Hide() end
-        return
-    end
-    local rows = Paint.CollectThreat("target")
-    local hasRows = #rows > 0
-    syncThreatClock(hasRows or enteringCombat == true)
-    if not hasRows then
-        if threatFrame then threatFrame:Hide() end
-        return
-    end
-    local f = ensureThreatMeter()
-    local shown = math.min(THREAT_ROWS, #rows)
-    f:SetHeight(26 + shown * 18 + 4)
-    for i = 1, THREAT_ROWS do
-        local bar = f.rows[i]
-        local r = rows[i]
-        if r then
-            bar:SetValue(math.min(100, r.pct))
-            if r.tanking or r.status >= 3 then
-                bar:SetStatusBarColor(0.88, 0.25, 0.22, 0.92)
-            elseif r.isPlayer then
-                bar:SetStatusBarColor(0.95, 0.68, 0.22, 0.92)
-            else
-                local cc = r.class and _G.RAID_CLASS_COLORS and _G.RAID_CLASS_COLORS[r.class]
-                if cc then bar:SetStatusBarColor(cc.r, cc.g, cc.b, 0.82)
-                else bar:SetStatusBarColor(0.32, 0.56, 0.85, 0.82) end
-            end
-            bar.left:SetText((r.tanking and "* " or "") .. tostring(r.name or r.unit))
-            bar.right:SetText(string.format("%.0f%%", r.pct))
-            bar:Show()
-        else
-            bar:Hide()
-        end
-    end
-    f:Show()
-end
-
-local function applyThreatMeterOption()
-    if Core.Option("threatMeter") == true then
-        setThreatWatch(true)
+    local function tickThreatMeter()
         refreshThreatMeter(false)
-    else
-        setThreatWatch(false)
-        if threatClock then threatClock:Stop() end
-        if threatFrame then threatFrame:Hide() end
+    end
+
+    local function syncThreatClock(needPoll)
+        local want = Core.Option("threatMeter") == true
+            and (needPoll == true or Core.InCombat() or Game.InCombat("player") == true)
+        if want then
+            if not threatClock then
+                threatClock = Core.Clock("uf.threatMeter", 0.35, tickThreatMeter)
+            end
+            threatClock:Start()
+        elseif threatClock then
+            threatClock:Stop()
+        end
+    end
+
+    local function onThreatWake(event)
+        if event == "PLAYER_REGEN_DISABLED" or event == "PLAYER_REGEN_ENABLED" or event == "PLAYER_TARGET_CHANGED" then
+            Core.Cancel("uf.threatWake")
+            refreshThreatMeter(event == "PLAYER_REGEN_DISABLED")
+            return
+        end
+        local now = GetTime()
+        if (now - lastThreatAt) < 0.20 then
+            Core.After(0.20 - (now - lastThreatAt), "uf.threatWake", tickThreatMeter)
+            return
+        end
+        Core.After(0.05, "uf.threatWake", tickThreatMeter)
+    end
+
+    local function setThreatWatch(on)
+        if on == threatWatching then return end
+        threatWatching = on
+        local fn = on and Core.On or Core.Off
+        for i = 1, #THREAT_EVENTS do
+            fn(THREAT_EVENTS[i], onThreatWake)
+        end
+        if not on then Core.Cancel("uf.threatWake") end
+    end
+
+    refreshThreatMeter = function(enteringCombat)
+        lastThreatAt = GetTime()
+        if Core.Option("threatMeter") ~= true then
+            if threatClock then threatClock:Stop() end
+            if threatFrame then threatFrame:Hide() end
+            return
+        end
+        local rows = Paint.CollectThreat("target")
+        local hasRows = #rows > 0
+        syncThreatClock(hasRows or enteringCombat == true)
+        if not hasRows then
+            if threatFrame then threatFrame:Hide() end
+            return
+        end
+        local f = ensureThreatMeter()
+        local shown = math.min(THREAT_ROWS, #rows)
+        f:SetHeight(26 + shown * 18 + 4)
+        for i = 1, THREAT_ROWS do
+            local bar = f.rows[i]
+            local r = rows[i]
+            if r then
+                bar:SetValue(math.min(100, r.pct))
+                if r.tanking or r.status >= 3 then
+                    bar:SetStatusBarColor(0.88, 0.25, 0.22, 0.92)
+                elseif r.isPlayer then
+                    bar:SetStatusBarColor(0.95, 0.68, 0.22, 0.92)
+                else
+                    local cc = r.class and _G.RAID_CLASS_COLORS and _G.RAID_CLASS_COLORS[r.class]
+                    if cc then bar:SetStatusBarColor(cc.r, cc.g, cc.b, 0.82)
+                    else bar:SetStatusBarColor(0.32, 0.56, 0.85, 0.82) end
+                end
+                bar.left:SetText((r.tanking and "* " or "") .. tostring(r.name or r.unit))
+                bar.right:SetText(string.format("%.0f%%", r.pct))
+                bar:Show()
+            else
+                bar:Hide()
+            end
+        end
+        f:Show()
+    end
+
+    applyThreatMeterOption = function()
+        if Core.Option("threatMeter") == true then
+            setThreatWatch(true)
+            refreshThreatMeter(false)
+        else
+            setThreatWatch(false)
+            if threatClock then threatClock:Stop() end
+            if threatFrame then threatFrame:Hide() end
+        end
     end
 end
 
@@ -1786,6 +1829,13 @@ function Paint.Start()
         end)
     end
     Text.OnLanguage(onLanguage)
+    local Privacy = ns.Privacy
+    if Privacy and Privacy.OnChange then
+        Privacy.OnChange("Paint", function()
+            View.MarkAll("info")
+            if Core.Option("threatMeter") == true then refreshThreatMeter(false) end
+        end)
+    end
 
     Core.On("RAID_TARGET_UPDATE", onRaidTarget)
     Core.On("PARTY_LEADER_CHANGED", onLeader)

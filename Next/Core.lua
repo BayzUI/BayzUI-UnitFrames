@@ -98,8 +98,10 @@ Core.PALETTE = PALETTE
 
 local TEXT_MODES = { "curpct", "both", "current", "percent", "deficit", "none" }
 local FRIENDLY_MODES = { "default", "name", "bar" }
+local PRIVACY_MODES = { "keep", "alias", "hide" }
 local LANGUAGES = { "auto", "koKR", "enUS", "deDE", "frFR", "esES", "ruRU", "zhCN", "zhTW" }
 Core.TEXT_MODES, Core.FRIENDLY_MODES, Core.LANGUAGES = TEXT_MODES, FRIENDLY_MODES, LANGUAGES
+Core.PRIVACY_MODES = PRIVACY_MODES
 
 local SWITCHES = {
     locked = true,
@@ -143,6 +145,17 @@ local SWITCHES = {
     plateOverlap = true,
     readyAutoPopReadyCheck = true,
     readyAutoPopInstance = false,
+    privacyEnabled = false,
+    privacySelf = true,
+    privacyTarget = true,
+    privacyParty = true,
+    privacyRaid = true,
+    privacyPet = true,
+    privacyPlates = true,
+    privacyMeters = true,
+    privacyTooltip = true,
+    privacyBuffDispel = true,
+    privacyChat = false,
 }
 
 local CHOICES = {
@@ -152,6 +165,13 @@ local CHOICES = {
     partyText = { "percent", TEXT_MODES },
     raidText = { "deficit", TEXT_MODES },
     friendlyPlates = { "name", FRIENDLY_MODES },
+    privacyPrimary = { "alias", PRIVACY_MODES },
+    privacySecondary = { "hide", PRIVACY_MODES },
+}
+
+local TEXTS = {
+    privacySelfName = "",
+    privacySelfSub = "",
 }
 
 local RANGES = {
@@ -170,6 +190,7 @@ for key, choice in pairs(CHOICES) do
     ONE_OF[key] = set
 end
 for key, range in pairs(RANGES) do DEFAULTS[key] = range[1] end
+for key, default in pairs(TEXTS) do DEFAULTS[key] = default end
 for i = 1, #FRAME_KEYS do DEFAULTS.enabled[FRAME_KEYS[i]] = true end
 Core.DEFAULTS = DEFAULTS
 Core.LIMITS = {
@@ -573,6 +594,20 @@ local function inRange(range, value)
     return value
 end
 
+local function trimText(value, limit)
+    value = value:gsub("[\r\n\t]+", " "):gsub("^ +", ""):gsub(" +$", "")
+    if #value > limit then
+        local cut = limit
+        while cut > 0 do
+            local b = value:byte(cut + 1)
+            if not b or b < 0x80 or b >= 0xC0 then break end
+            cut = cut - 1
+        end
+        value = value:sub(1, cut)
+    end
+    return value
+end
+
 local function repair(db)
     for key, default in pairs(SWITCHES) do
         if type(db[key]) ~= "boolean" then db[key] = default end
@@ -589,6 +624,13 @@ local function repair(db)
     end
     for key, range in pairs(RANGES) do
         db[key] = inRange(range, number(db[key]) or range[1])
+    end
+    for key, default in pairs(TEXTS) do
+        if type(db[key]) ~= "string" then
+            db[key] = default
+        else
+            db[key] = trimText(db[key], 64)
+        end
     end
     if type(db.enabled) ~= "table" then db.enabled = {} end
     for i = 1, #FRAME_KEYS do
@@ -699,6 +741,9 @@ function Core.SetOption(key, value)
     elseif RANGES[key] then
         if type(value) ~= "number" or value ~= value then return false end
         value = inRange(RANGES[key], value)
+    elseif TEXTS[key] ~= nil then
+        if type(value) ~= "string" then return false end
+        value = trimText(value, 64)
     else
         return false
     end

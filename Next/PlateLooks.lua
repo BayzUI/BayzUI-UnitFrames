@@ -200,17 +200,32 @@ function PlateLooks.EnemyName(w)
     end
     local before, after
     if rank then before, after = around(rank, w.markSize) end
+    local plainName = Game.Name(unit)
+    local Privacy = ns.Privacy
+    local maskedName, masked = nil, false
+    if Privacy and Privacy.Active and Privacy.Active("plates") then
+        maskedName, masked = Privacy.TransformPrimary(unit, plainName, "plates")
+    end
     local written
-    if before then
+    if masked then
+        if maskedName == "" then
+            w.name:SetText("")
+        elseif before then
+            w.name:SetFormattedText("%s%s%s", before, maskedName, after or "")
+        else
+            w.name:SetText(maskedName)
+        end
+        written = true
+    elseif before then
         written = Game.WriteName(w.name, unit, before, after)
     else
         written = Game.WriteName(w.name, unit)
     end
     Game.WriteLevel(w.level, unit, false, not before)
-    local plainName = Game.Name(unit)
-    local blank = (not written) or plainName == ""
+    local blank = (not written) or (not masked and plainName == "")
     w.nameBlank = blank
-    markNamePending(w, blank or isUnknownName(plainName))
+    local pending = blank or (not (masked and maskedName == "") and isUnknownName(plainName))
+    markNamePending(w, pending)
 end
 
 local THREAT = { { 1.0, 0.85, 0.2 }, { 1.0, 0.5, 0.1 }, { 0.95, 0.15, 0.15 } }
@@ -549,6 +564,49 @@ function PlateLooks.FriendIcon(w)
 end
 
 local waits, waiting = {}, {}
+local isSecretVal = rawget(_G, "issecretvalue")
+local guildProbe = {
+    SetText = function(self) self.raw = nil end,
+    SetFormattedText = function(self, _, value)
+        if type(isSecretVal) == "function" and isSecretVal(value) == true then
+            self.raw = nil
+        elseif type(value) == "string" and value ~= "" then
+            self.raw = value
+        else
+            self.raw = nil
+        end
+    end,
+}
+
+local function writePlayerGuild(sub, unit)
+    local Privacy = ns.Privacy
+    if Privacy and Privacy.Active and Privacy.Active("plates") then
+        local mode = Privacy.SecondaryMode and Privacy.SecondaryMode() or "keep"
+        if mode == "hide" then
+            sub:SetText("")
+            return false
+        elseif mode == "alias" then
+            guildProbe.raw = nil
+            local hasGuild = GamePlates.WriteGuild(guildProbe, unit)
+            local raw = guildProbe.raw
+            guildProbe.raw = nil
+            if not hasGuild then
+                sub:SetText("")
+                return false
+            end
+            local shown, changed = Privacy.TransformSecondary(unit, raw, "plates", false)
+            if changed then
+                if shown and shown ~= "" then
+                    sub:SetFormattedText("<%s>", shown)
+                    return true
+                end
+                sub:SetText("")
+                return false
+            end
+        end
+    end
+    return GamePlates.WriteGuild(sub, unit)
+end
 
 local function guildLook()
     local n = 0
@@ -565,7 +623,7 @@ local function guildLook()
             or not Core.Option("plateFriendlyGuild") then
             waits[w] = nil
         else
-            w.subShown = GamePlates.WriteGuild(w.sub, w.unit)
+            w.subShown = writePlayerGuild(w.sub, w.unit)
             w.sub:SetShown(w.subShown)
             if w.subShown or left <= 1 then
                 waits[w] = nil
@@ -583,22 +641,41 @@ function PlateLooks.FriendSub(w)
     w.subOpen = false
     if w.kind == "player" then
         if Core.Option("plateFriendlyGuild") then
-            shown = GamePlates.WriteGuild(sub, w.unit)
-            if shown then
+            local Privacy = ns.Privacy
+            local hideGuild = Privacy and Privacy.Active and Privacy.Active("plates")
+                and Privacy.SecondaryMode and Privacy.SecondaryMode() == "hide"
+            if hideGuild then
                 if waits[w] ~= nil then
                     waits[w] = nil
                     if not next(waits) then Core.Cancel("PlateLooks.guild") end
                 end
-            elseif w.guildAsked ~= w.serial then
-                waits[w], w.guildAsked = GUILD_LOOKS, w.serial
-                if not Core.Waiting("PlateLooks.guild") then Core.After(1, "PlateLooks.guild", guildLook) end
+            else
+                shown = writePlayerGuild(sub, w.unit)
+                if shown then
+                    if waits[w] ~= nil then
+                        waits[w] = nil
+                        if not next(waits) then Core.Cancel("PlateLooks.guild") end
+                    end
+                elseif w.guildAsked ~= w.serial then
+                    waits[w], w.guildAsked = GUILD_LOOKS, w.serial
+                    if not Core.Waiting("PlateLooks.guild") then Core.After(1, "PlateLooks.guild", guildLook) end
+                end
             end
         end
     else
         local title, read = GamePlates.Title(w.unit)
         if title then
-            sub:SetFormattedText("<%s>", title)
-            shown = true
+            if w.kind == "pet" then
+                local Privacy = ns.Privacy
+                if Privacy and Privacy.Active and Privacy.Active("plates") then
+                    local subText, changed = Privacy.TransformSecondary(w.unit, title, "plates", true)
+                    if changed then title = subText ~= "" and subText or nil end
+                end
+            end
+            if title then
+                sub:SetFormattedText("<%s>", title)
+                shown = true
+            end
         elseif not read then
             w.subOpen = true
         end
@@ -621,7 +698,24 @@ function PlateLooks.FriendName(w)
             end
         end
     end
-    local written = Game.WriteName(name, unit, prefix)
+    local Privacy = ns.Privacy
+    local maskedName, masked = nil, false
+    if w.kind ~= "npc" and Privacy and Privacy.Active and Privacy.Active("plates") then
+        maskedName, masked = Privacy.TransformPrimary(unit, plainName, "plates", w.kind == "pet")
+    end
+    local written
+    if masked then
+        if maskedName == "" then
+            name:SetText("")
+        elseif prefix then
+            name:SetFormattedText("%s%s", prefix, maskedName)
+        else
+            name:SetText(maskedName)
+        end
+        written = true
+    else
+        written = Game.WriteName(name, unit, prefix)
+    end
     local barToo = Core.Option("friendlyPlates") == "bar"
     local classPending = false
     if w.kind == "player" then
@@ -638,9 +732,10 @@ function PlateLooks.FriendName(w)
         name:SetTextColor(0.3, 0.9, 0.3)
         if barToo then bar:SetStatusBarColor(0.3, 0.9, 0.3) end
     end
-    local blank = (not written) or plainName == ""
+    local blank = (not written) or (not masked and plainName == "")
     w.nameBlank = blank
-    markNamePending(w, blank or isUnknownName(plainName) or classPending)
+    local pending = blank or classPending or (not (masked and maskedName == "") and isUnknownName(plainName))
+    markNamePending(w, pending)
 end
 
 function PlateLooks.FriendHealth(w)
