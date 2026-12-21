@@ -1,11 +1,11 @@
-# v1.0.1
+# v1.0.2
 
 ### 한국어
-- 오그리마 등 대도시에서 아군 캐릭터 이름표가 누락되던 3가지 원인(0-alpha 덮어쓰기, 아군 이름표 40개 상한, 프레임 0 미캐시 이름)을 수정해 아군 이름표 상한을 120개로 확장하고 안정적으로 표시합니다.
-- 위협 수준 미터기 직업 색상 오류, 유령 밝기(`ffxDeath`) 재접속 후 복원 실패, 유휴 상태 타이머 상시 동작, 준비 확인 창 비약·버프 실시간 갱신 누락을 수정했습니다.
-- 전투 진입 시 Ctrl+드래그 및 휠 단축키 정리와 공용 디자인·설정을 개선했습니다.
+- 촬영 모드(Privacy) 추가(`/bzuf 촬영`): 플레이어·소환수·길드 이름을 가상 별명 또는 숨김으로 전환하고 툴팁·버프해제 애드온과 연동합니다.
+- 공격대 전투 중 위협 미터기 갱신 코얼레싱(`0.20s`) 및 이름표 버스트 분산으로 프레임 끊김을 크게 줄였습니다.
+- 출격 체크 창에 주간 귀속·입장 조율·열쇠 요약을 연동하고 공용 게임패드·공유 라이브러리를 최신화했습니다.
 
 ### English
-- Fixed three causes of missing friendly overhead names in crowded cities (zero-alpha overwrite, 40-plate cap raised to 120, and frame-0 uncached name retry).
-- Fixed Threat Meter class colors, bright-ghost (`ffxDeath`) restore across reloads, idle Threat Meter clock usage, and live Elixir/raid-buff updates in Readiness.
-- Hardened combat cleanup for Ctrl-drag and mousewheel override bindings and unified UI styling.
+- Added Recording/Privacy Mode (`/bzuf privacy`) to alias or hide player, pet, and guild names across unit frames, nameplates, tooltips, and BuffDispel.
+- Coalesced raid combat threat-meter refreshes (`0.20s`) and smoothed nameplate bursts to reduce combat stutter.
+- Integrated weekly lockouts, attunements, and keys into the Pre-Pull checklist, and updated shared gamepad/sync libraries.
