@@ -1,11 +1,9 @@
-# v1.0.2
+# v1.0.3
 
 ### 한국어
-- 촬영 모드(Privacy) 추가(`/bzuf 촬영`): 플레이어·소환수·길드 이름을 가상 별명 또는 숨김으로 전환하고 툴팁·버프해제 애드온과 연동합니다.
-- 공격대 전투 중 위협 미터기 갱신 코얼레싱(`0.20s`) 및 이름표 버스트 분산으로 프레임 끊김을 크게 줄였습니다.
-- 출격 체크 창에 주간 귀속·입장 조율·열쇠 요약을 연동하고 공용 게임패드·공유 라이브러리를 최신화했습니다.
+- 최근 클릭·사용한 BayzUI 창이 자동으로 최상단에 표시되도록 공용 창 포커스 관리를 추가했습니다.
+- 이동 가능한 출격 준비 및 설정 창을 게임 화면 밖으로도 자유롭게 옮길 수 있도록 화면 경계 제한을 해제했습니다.
 
 ### English
-- Added Recording/Privacy Mode (`/bzuf privacy`) to alias or hide player, pet, and guild names across unit frames, nameplates, tooltips, and BuffDispel.
-- Coalesced raid combat threat-meter refreshes (`0.20s`) and smoothed nameplate bursts to reduce combat stutter.
-- Integrated weekly lockouts, attunements, and keys into the Pre-Pull checklist, and updated shared gamepad/sync libraries.
+- Added shared BayzUI window focus management so the most recently used window automatically rises to the front.
+- Removed strict screen-edge clamping so movable readiness and settings windows can be dragged freely past screen borders.
