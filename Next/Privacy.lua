@@ -506,6 +506,8 @@ function Privacy.Notify()
         View.MarkAll("info")
     end
     refreshPlates()
+    local Plates = ns.Plates
+    if Plates and type(Plates.ApplySettings) == "function" then Plates.ApplySettings() end
     for _, fn in pairs(listeners) do
         Core.Call(fn, Privacy)
     end

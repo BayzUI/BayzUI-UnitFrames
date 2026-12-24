@@ -822,9 +822,14 @@ end
 function Skeleton.Carry(frame, unit)
     if type(frame) ~= "table" or type(frame.SetAttribute) ~= "function" or defs[frame] then return false end
     if unit ~= nil and type(unit) ~= "string" then return false end
-    if Core.InCombat() and frame:IsProtected() then return false end
-    frame:SetAttribute("unit", unit)
-    return true
+    -- a frame over an aura icon can become forbidden: every method but IsForbidden raises then
+    local known, forbidden = pcall(frame.IsForbidden, frame)
+    if not known or forbidden then return false end
+    if Core.InCombat() then
+        local ok, protected = pcall(frame.IsProtected, frame)
+        if not ok or protected then return false end
+    end
+    return (pcall(frame.SetAttribute, frame, "unit", unit))
 end
 
 local function onOption(key, value, _, frameKey)

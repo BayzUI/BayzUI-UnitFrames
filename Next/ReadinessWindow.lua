@@ -1926,13 +1926,36 @@ local function acquireSecureUseButton(index)
     return btn
 end
 
+-- 보안 버튼이 줄에 붙어 있으면 창도 보호되어 전투 중 닫기가 막힌다. 전투가 시작되면 떼고, 끝나면 다시 붙인다.
+local useButtonsReleased, useButtonsWatched = false, false
+local function dropSecureUseButton(btn)
+    local unregDriver = rawget(_G, "UnregisterStateDriver")
+    if type(unregDriver) == "function" then pcall(unregDriver, btn, "visibility") end
+    btn:Hide()
+    btn:ClearAllPoints()
+end
+
+local function watchSecureUseButtons()
+    if useButtonsWatched then return end
+    useButtonsWatched = true
+    Core.On("PLAYER_REGEN_DISABLED", function()
+        if InCombatLockdown() then return end
+        useButtonsReleased = true
+        for _, btn in pairs(secureUseButtons) do dropSecureUseButton(btn) end
+    end)
+    Core.On("PLAYER_REGEN_ENABLED", function()
+        useButtonsReleased = false
+        syncSecureButtons()
+    end)
+end
+
 syncSecureButtons = function()
+    if useButtonsReleased then return end
     if Core.InCombat() then
         Core.AfterCombat("BayzUIUF.prepull.secure", syncSecureButtons)
         return
     end
     local regDriver = rawget(_G, "RegisterStateDriver")
-    local unregDriver = rawget(_G, "UnregisterStateDriver")
     local shown = prePullPanel ~= nil and prePullPanel:IsShown()
     local slots = shown and lastAudit and {
         { row = prePullPanel.rows[3], data = lastAudit.food },
@@ -1946,6 +1969,7 @@ syncSecureButtons = function()
         if usable then
             btn = btn or acquireSecureUseButton(i)
             if btn then
+                watchSecureUseButtons()
                 btn:SetAttribute("type", "item")
                 btn:SetAttribute("item", "item:" .. tostring(entry.data.itemID))
                 btn:ClearAllPoints()
@@ -1956,8 +1980,7 @@ syncSecureButtons = function()
                 btn:Show()
             end
         elseif btn then
-            if type(unregDriver) == "function" then pcall(unregDriver, btn, "visibility") end
-            btn:Hide()
+            dropSecureUseButton(btn)
         end
     end
 end

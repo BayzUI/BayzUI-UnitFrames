@@ -1,6 +1,6 @@
 {
   "addon": "BayzUI-UnitFrames",
   "project_id": 1785731,
-  "interface": "16001",
+  "interface": "16001, 16002",
   "game_version": "1.60.1"
 }

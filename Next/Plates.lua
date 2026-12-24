@@ -586,26 +586,35 @@ local function manageKind(name, show, hide)
     end
 end
 
+-- Inside dungeons and raids the game keeps friendly plates to itself, so recording mode
+-- cannot rename them there; hiding them is the only way to keep the names off the screen.
+local function hiddenForRecording()
+    local Privacy = ns.Privacy
+    return Privacy ~= nil and Privacy.Active ~= nil and Privacy.Active("plates") == true
+        and Privacy.PrimaryMode() ~= "keep"
+end
+
 local function settings()
     local mode = Core.Option("friendlyPlates")
     local on = not blocked and (mode == "name" or mode == "bar")
     local inside = Game.InInstance() == true
     local dungeon = inside and inDungeon()
     local ours = on and not inside
+    local masked = dungeon and hiddenForRecording()
     local hide = on and inside and Core.Option("friendlyHideInstance")
     local pets = on and Core.Option("plateFriendlyPets") and not hide
     local petNamesOnly = pets and dungeon
     local npcs = ours and Core.Option("plateFriendlyNPCs")
     manage(pick("nameplateShowOnlyNames", "nameplateShowOnlyNameForFriendlyPlayerUnits"),
         on and inside and mode == "name", "1")
-    manageKind(pick("nameplateShowFriendlyPlayers", "nameplateShowFriends"), ours, hide)
+    manageKind(pick("nameplateShowFriendlyPlayers", "nameplateShowFriends"), ours, hide or masked)
     manageKind(GamePlates.Known("nameplateShowFriendlyNpcs"), npcs, hide)
     for i = 1, #PET_PLATES do
         local name = pick(PET_PLATES[i][1], PET_PLATES[i][2])
-        manageKind(name, pets and not petNamesOnly, hide or petNamesOnly)
+        manageKind(name, pets and not petNamesOnly and not masked, hide or petNamesOnly or masked)
     end
-    manageAll(PLAYER_NAMES, ours, "0")
-    manageAll(PET_NAMES, (ours and pets) or petNamesOnly, petNamesOnly and "1" or "0")
+    manageAll(PLAYER_NAMES, ours or masked, "0")
+    manageAll(PET_NAMES, (ours and pets) or petNamesOnly or masked, petNamesOnly and not masked and "1" or "0")
     manageAll(NPC_NAMES, npcs, "0")
     if GamePlates.Owned(PLAYER_DISTANCE) then GamePlates.GiveBack(PLAYER_DISTANCE) end
     manage(pick("nameplateMotion", "nameplateStackingTypes"), not blocked and Core.Option("plateOverlap"), "0")

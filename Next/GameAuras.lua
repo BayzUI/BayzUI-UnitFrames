@@ -301,11 +301,11 @@ function GameAuras.Mouse(frame, mode)
     if mode == "off" then return pass("EnableMouse", frame, false) end
     local done = pass("SetMouseClickEnabled", frame, false)
     done = pass("SetMouseMotionEnabled", frame, true) and done
-    if mode == "pass" or mode == "hit" then done = pass("SetPropagateMouseClicks", frame, true) and done end
-    if mode == "hit" then
-
+    if mode == "pass" or mode == "hit" then
+        -- the client blocks both propagate calls in a fight, and pcall does not hide a block
         if Core.InCombat() then return false end
-        done = pass("SetPropagateMouseMotion", frame, true) and done
+        done = pass("SetPropagateMouseClicks", frame, true) and done
+        if mode == "hit" then done = pass("SetPropagateMouseMotion", frame, true) and done end
     end
     return done
 end

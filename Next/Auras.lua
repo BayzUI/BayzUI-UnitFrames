@@ -202,6 +202,18 @@ local function rowStyle(slot, key, debuff)
     end
 end
 
+local function lend(slot, hit)
+    if Skeleton.Carry(hit, slot.carried) then return end
+    slot.owes = true
+    wait(slot)
+end
+
+local function lendAll(slot)
+    slot.owes = nil
+    local hits = slot.hits
+    for i = 1, #hits do lend(slot, hits[i]) end
+end
+
 local function memberStyle(slot, key, debuff)
     return function(button)
         local icon, cooldown, count, tint = dress(slot, key, button, debuff)
@@ -213,7 +225,7 @@ local function memberStyle(slot, key, debuff)
         mouse(slot, hit, "hit")
         local hits = slot.hits
         hits[#hits + 1] = hit
-        if slot.carried then Skeleton.Carry(hit, slot.carried) end
+        if slot.carried then lend(slot, hit) end
         GameAuras.Wire(button, icon, cooldown, count, tint)
     end
 end
@@ -351,8 +363,7 @@ end
 local function carry(slot, token)
     if slot.carried == token then return end
     slot.carried = token
-    local hits = slot.hits
-    for i = 1, #hits do Skeleton.Carry(hits[i], token) end
+    lendAll(slot)
 end
 
 local function resize(slot)
@@ -465,6 +476,7 @@ local function settle(slot)
         apply(slot)
     end
     if slot.mice then mice(slot) end
+    if slot.owes then lendAll(slot) end
     setUnit(slot, slot.want)
 end
 
