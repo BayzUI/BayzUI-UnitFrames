@@ -1,9 +1,13 @@
-# v1.0.3
+# v1.0.4
 
 ### 한국어
-- 최근 클릭·사용한 BayzUI 창이 자동으로 최상단에 표시되도록 공용 창 포커스 관리를 추가했습니다.
-- 이동 가능한 출격 준비 및 설정 창을 게임 화면 밖으로도 자유롭게 옮길 수 있도록 화면 경계 제한을 해제했습니다.
+- 개선: 촬영 모드를 켜면 던전과 공격대 안에서 아군 이름표를 숨깁니다. 이곳에서는 게임이 이름 바꾸기를 허용하지 않기 때문입니다.
+- 수정: 버프·약화 효과 아이콘에서 나던 오류.
+- 수정: 기본 위치에서 주시 대상의 버프·약화 효과가 내 프레임과 겹치던 문제. 직접 옮긴 위치는 그대로입니다.
+- 수정: 전투 준비 점검 창이 전투 중에 닫히지 않을 수 있던 문제.
 
 ### English
-- Added shared BayzUI window focus management so the most recently used window automatically rises to the front.
-- Removed strict screen-edge clamping so movable readiness and settings windows can be dragged freely past screen borders.
+- Improved: recording mode now hides friendly nameplates in dungeons and raids, where the game does not allow names to be changed.
+- Fixed: an error caused by buff and debuff icons.
+- Fixed: at the default position, focus buffs and debuffs overlapped the player frame. Positions you set yourself stay as they are.
+- Fixed: the pre-pull check window could refuse to close in combat.
