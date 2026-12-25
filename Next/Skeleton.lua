@@ -709,6 +709,7 @@ function Skeleton.ResetSpots()
     if not db then return end
     for key in pairs(db.positions) do db.positions[key] = nil end
     for key in pairs(db.frameScales) do db.frameScales[key] = nil end
+    if db.firstLayout then Core.FirstLayout(db) end
     Skeleton.Apply()
 end
 

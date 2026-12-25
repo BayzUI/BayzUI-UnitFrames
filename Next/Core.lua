@@ -686,11 +686,33 @@ local function runSteps(db)
     end
 end
 
+-- First install only: accounts that already have saved settings keep theirs (db.firstLayout marks the new ones).
+local FIRST_SPOTS = {
+    player = { -440, -262 }, target = { -290, -206 }, targettarget = { -165, -166 }, focus = { -279, -327 },
+    pet = { -656, -262 }, party = { 443, -191 }, raid = { 710, -279 },
+}
+local FIRST_HALF = { other = { 146, 30 }, party = { 45, 200 }, raid = { 322, 136 } }
+function Core.FirstLayout(db)
+    local halfW = (UIParent and tonumber(UIParent:GetWidth()) or 0) / 2
+    if halfW > 0 and halfW < 720 then return end    -- too narrow for this row of frames: the old places stay
+    db.positions = type(db.positions) == "table" and db.positions or {}
+    local halfH = (UIParent and tonumber(UIParent:GetHeight()) or 0) / 2
+    for key, spot in pairs(FIRST_SPOTS) do
+        local x, y, half = spot[1], spot[2], FIRST_HALF[key] or FIRST_HALF.other
+        if halfW > 0 and halfH > 300 then       -- keep the whole frame visible
+            local mx, my = halfW - half[1], halfH - half[2]
+            x, y = math.max(-mx, math.min(mx, x)), math.max(-my, math.min(my, y))
+        end
+        db.positions[key] = { x, y }
+    end
+end
+
 local function openSaved()
     if Core.db then return end
     local db = _G.BayzUI_UnitFramesDB
     if type(db) ~= "table" then
-        db = {}
+        db = { firstLayout = 1 }
+        Core.FirstLayout(db)
         _G.BayzUI_UnitFramesDB = db
     end
     repair(db)
