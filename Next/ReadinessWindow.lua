@@ -75,9 +75,6 @@ Text.Add({
         prePullOpenedDungeonGuide = "던전 안내를 열었습니다.",
         prePullNoDungeonGuide = "BayzUI-DungeonGuide 애드온이 필요합니다.",
         attuneOnyxia = "오닉시아의 둥지",
-        attuneMC = "화산 심장부",
-        attuneBWL = "검은날개 둥지",
-        attuneNaxx = "낙스라마스",
         attuneUBRS = "검은바위 첨탑 상층",
         attuneScholo = "스칼로맨스",
         attuneStrat = "스트라솔름",
@@ -148,9 +145,6 @@ Text.Add({
         prePullOpenedDungeonGuide = "Opened Dungeon Guide.",
         prePullNoDungeonGuide = "Requires BayzUI-DungeonGuide addon.",
         attuneOnyxia = "Onyxia's Lair",
-        attuneMC = "Molten Core",
-        attuneBWL = "Blackwing Lair",
-        attuneNaxx = "Naxxramas",
         attuneUBRS = "Upper Blackrock Spire",
         attuneScholo = "Scholomance",
         attuneStrat = "Stratholme",
@@ -221,9 +215,6 @@ Text.Add({
         prePullOpenedDungeonGuide = "Dungeon-Guide geöffnet.",
         prePullNoDungeonGuide = "BayzUI-DungeonGuide erforderlich.",
         attuneOnyxia = "Onyxias Hort",
-        attuneMC = "Geschmolzener Kern",
-        attuneBWL = "Pechschwingenhort",
-        attuneNaxx = "Naxxramas",
         attuneUBRS = "Obere Schwarzfelsspitze",
         attuneScholo = "Scholomance",
         attuneStrat = "Stratholme",
@@ -294,9 +285,6 @@ Text.Add({
         prePullOpenedDungeonGuide = "Guide de donjon ouvert.",
         prePullNoDungeonGuide = "BayzUI-DungeonGuide requis.",
         attuneOnyxia = "Repaire d'Onyxia",
-        attuneMC = "Cœur du Magma",
-        attuneBWL = "Repaire de l'Aile noire",
-        attuneNaxx = "Naxxramas",
         attuneUBRS = "Sommet du pic Rochenoire",
         attuneScholo = "Scholomance",
         attuneStrat = "Stratholme",
@@ -367,9 +355,6 @@ Text.Add({
         prePullOpenedDungeonGuide = "Guía de mazmorra abierta.",
         prePullNoDungeonGuide = "Requiere BayzUI-DungeonGuide.",
         attuneOnyxia = "Guarida de Onyxia",
-        attuneMC = "Núcleo de Magma",
-        attuneBWL = "Guarida de Alanegra",
-        attuneNaxx = "Naxxramas",
         attuneUBRS = "Cumbre de Roca Negra Superior",
         attuneScholo = "Scholomance",
         attuneStrat = "Stratholme",
@@ -440,9 +425,6 @@ Text.Add({
         prePullOpenedDungeonGuide = "Гид подземелий открыт.",
         prePullNoDungeonGuide = "Нужен BayzUI-DungeonGuide.",
         attuneOnyxia = "Логово Ониксии",
-        attuneMC = "Огненные Недра",
-        attuneBWL = "Логово Крыла Тьмы",
-        attuneNaxx = "Наксрамас",
         attuneUBRS = "Верхняя часть пика Черной горы",
         attuneScholo = "Некроситет",
         attuneStrat = "Стратхольм",
@@ -513,9 +495,6 @@ Text.Add({
         prePullOpenedDungeonGuide = "已打开副本指南。",
         prePullNoDungeonGuide = "需要安装 BayzUI-DungeonGuide。",
         attuneOnyxia = "奥妮克希亚的巢穴",
-        attuneMC = "熔火之心",
-        attuneBWL = "黑翼之巢",
-        attuneNaxx = "纳克萨玛斯",
         attuneUBRS = "黑石塔上层",
         attuneScholo = "通灵学院",
         attuneStrat = "斯坦索姆",
@@ -586,9 +565,6 @@ Text.Add({
         prePullOpenedDungeonGuide = "已開啟副本指南。",
         prePullNoDungeonGuide = "需要安裝 BayzUI-DungeonGuide。",
         attuneOnyxia = "奧妮克希亞的巢穴",
-        attuneMC = "熔火之心",
-        attuneBWL = "黑翼之巢",
-        attuneNaxx = "納克薩瑪斯",
         attuneUBRS = "黑石塔上層",
         attuneScholo = "通靈學院",
         attuneStrat = "斯坦索姆",
@@ -1279,9 +1255,6 @@ end
 
 local ATTUNEMENT_DEFS = {
     { key = "onyxia", group = "raid", nameKey = "attuneOnyxia", mapID = 249, items = { 16309 }, quests = { 6502, 6602 } },
-    { key = "mc",     group = "raid", nameKey = "attuneMC",     mapID = 409, quests = { 7848 } },
-    { key = "bwl",    group = "raid", nameKey = "attuneBWL",    mapID = 469, quests = { 7761 } },
-    { key = "naxx",   group = "raid", nameKey = "attuneNaxx",   mapID = 533, quests = { 9121, 9122, 9123 } },
     { key = "ubrs",   group = "key",  nameKey = "attuneUBRS",   items = { 12344 } },
     { key = "scholo", group = "key",  nameKey = "attuneScholo", mapID = 289, items = { 13704 }, quests = { 5511, 5514 } },
     { key = "strat",  group = "key",  nameKey = "attuneStrat",  mapID = 329, items = { 12382 } },
@@ -1839,7 +1812,7 @@ function ReadinessWindow.RunPrePullAudit()
             local st = GameInspect.Slot("player", slotID, true)
             if st == "enchanted" then
                 enchWorn, enchDone = enchWorn + 1, enchDone + 1
-            elseif st == "bare" then
+            elseif st == "bare" and not Readiness.NothingToGain(slotID) then
                 enchWorn = enchWorn + 1
                 missingEnchants[#missingEnchants + 1] = {
                     slotID = slotID,

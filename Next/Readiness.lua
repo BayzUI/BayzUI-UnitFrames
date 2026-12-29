@@ -130,6 +130,15 @@ local function gearState(m)
     return (m.missed or (m.answers or 0) >= 2) and "unknown" or "loading"
 end
 
+-- My own slot without an enchant that Best Gear has nothing worth points for: not a missing one, as in its window.
+-- Without Best Gear, or when it cannot tell, the slot counts.
+function Readiness.NothingToGain(slot)
+    local gear = rawget(_G, "BayzUI_BestGear")
+    if type(gear) ~= "table" or type(gear.SlotHasEnchantGain) ~= "function" then return false end
+    local ok, gain = pcall(gear.SlotHasEnchantGain, slot)
+    return ok and gain == false
+end
+
 local function readGear(m)
     local count, worn, incomplete = 0, 0, false
     local slots = {}
@@ -139,8 +148,10 @@ local function readGear(m)
         if state == "enchanted" then
             worn, count = worn + 1, count + 1
         elseif state == "bare" then
-            worn = worn + 1
-            slots[slot] = "missing"
+            if not (m.own and Readiness.NothingToGain(slot)) then
+                worn = worn + 1
+                slots[slot] = "missing"
+            end
         elseif state ~= "empty" then
 
             slots[slot] = "unknown"
