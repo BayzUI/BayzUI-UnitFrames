@@ -1,7 +1,9 @@
-# v1.0.7
+# v1.0.8
 
 ### 한국어
-- 수정: 준비 상태 표시가 영약과 비약 일부, 성기사의 상급 축복 일부를 알아보지 못하던 문제를 고쳤습니다.
+- 수정: 전투 준비 창이 점수를 올릴 마법부여가 없는 부위를 빈칸으로 세지 않습니다.
+- 변경: 아직 열리지 않은 공격대의 입장 퀘스트를 전투 준비 창에서 뺐습니다.
 
 ### English
-- Fixed: the readiness display did not recognize some elixirs and flasks, and some of the paladin's greater blessings.
+- Fixed: the readiness window no longer counts a slot as missing an enchant when no enchant would help it.
+- Changed: removed attunements for raids that are not open yet from the readiness window.
