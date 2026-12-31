@@ -1153,6 +1153,7 @@ local HEALER_CLASSES = { PRIEST = true, PALADIN = true, SHAMAN = true, DRUID = t
 local CONSUMABLE_CATALOG = {
     food = {
         caster = { 13931, 21023, 13928, 20452 },
+        healer = { 13931, 21023, 18254, 13928, 20452 },
         physical = { 20452, 13928, 21023, 13931, 18254 },
     },
     flask = {
@@ -1256,7 +1257,7 @@ end
 local ATTUNEMENT_DEFS = {
     { key = "onyxia", group = "raid", nameKey = "attuneOnyxia", mapID = 249, items = { 16309 }, quests = { 6502, 6602 } },
     { key = "ubrs",   group = "key",  nameKey = "attuneUBRS",   items = { 12344 } },
-    { key = "scholo", group = "key",  nameKey = "attuneScholo", mapID = 289, items = { 13704 }, quests = { 5511, 5514 } },
+    { key = "scholo", group = "key",  nameKey = "attuneScholo", mapID = 289, items = { 13704 }, quests = { 5505, 5511 } },
     { key = "strat",  group = "key",  nameKey = "attuneStrat",  mapID = 329, items = { 12382 } },
     { key = "dm",     group = "key",  nameKey = "attuneDM",     mapID = 429, items = { 18249 } },
     { key = "brd",    group = "key",  nameKey = "attuneBRD",    mapID = 230, items = { 11000 } },

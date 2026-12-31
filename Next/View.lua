@@ -21,6 +21,7 @@ local reported, scratch = {}, {}
 
 local AHEAD = "BayzUIUF.view.ahead"
 local PER_FRAME = 8
+local PASS_MS = 4
 local ahead, working = false, false
 local mendQueue, mendNames = {}, {}
 local work
@@ -326,7 +327,22 @@ pass = function()
     end
     local list, count = dirty, dirtyCount
     dirty, spare, dirtyCount = spare, list, 0
+    local clock = rawget(_G, "debugprofilestop")
+    local start = type(clock) == "function" and clock() or nil
     for i = 1, count do
+        if start and i > 1 and clock() - start >= PASS_MS then
+            -- a raid full of changes: the views left over keep their marks and are drawn in the next frame
+            for k = i, count do
+                dirtyCount = dirtyCount + 1
+                dirty[dirtyCount] = list[k]
+                list[k] = nil
+            end
+            if not waiting then
+                waiting = true
+                Core.Next(PASS, pass)
+            end
+            break
+        end
         local view = list[i]
         list[i] = nil
         view.queued = false
