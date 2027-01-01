@@ -1,9 +1,13 @@
-# v1.0.8
+# v1.0.9
 
 ### 한국어
-- 수정: 전투 준비 창이 점수를 올릴 마법부여가 없는 부위를 빈칸으로 세지 않습니다.
-- 변경: 아직 열리지 않은 공격대의 입장 퀘스트를 전투 준비 창에서 뺐습니다.
+- 변경: 공격대에서 변화가 한꺼번에 몰리면 여러 프레임에 나눠 그려 끊김을 줄였습니다.
+- 수정: 출격 체크의 던전 안내와 진행 가이드 단추가 열리지 않던 문제를 고쳤습니다.
+- 수정: 출격 체크의 사용 단추가 다른 창 위로 비쳐 보이던 문제를 고쳤습니다.
+- 수정: 치유 담당의 음식 추천과 스칼로맨스 열쇠 퀘스트를 바로잡았습니다.
 
 ### English
-- Fixed: the readiness window no longer counts a slot as missing an enchant when no enchant would help it.
-- Changed: removed attunements for raids that are not open yet from the readiness window.
+- Changed: when many raid frames change at once, drawing is spread over several frames to reduce stutter.
+- Fixed: the dungeon guide and progress guide buttons in the readiness window did not open.
+- Fixed: the Use buttons in the readiness window showed through other windows.
+- Fixed: food suggestions for healers and the Scholomance key quests.
