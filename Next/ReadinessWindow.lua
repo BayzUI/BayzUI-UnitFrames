@@ -1207,6 +1207,13 @@ local function ppApi(nsName, fnName)
     return rawget(t, fnName)
 end
 
+-- Another addon's chat command. Once any command was typed the game keeps them behind the metatable of SlashCmdList,
+-- so a raw read finds nothing.
+local function ppSlash(name)
+    local list = rawget(_G, "SlashCmdList")
+    return type(list) == "table" and list[name] or nil
+end
+
 local function ppItemName(itemID)
     local ci = ppApi("C_Item", "GetItemNameByID")
     if type(ci) == "function" then
@@ -1559,7 +1566,7 @@ end
 function ReadinessWindow.HasQuestProgress()
     local q = rawget(_G, "BayzUI_Quest")
     if type(q) == "table" and type(rawget(q, "OpenProgress")) == "function" then return true end
-    return type(ppApi("SlashCmdList", "BAYZUIQUEST")) == "function"
+    return type(ppSlash("BAYZUIQUEST")) == "function"
 end
 
 function ReadinessWindow.OpenQuestProgress()
@@ -1569,7 +1576,7 @@ function ReadinessWindow.OpenQuestProgress()
         local ok = pcall(openFn)
         if ok then return true, Text.Get("prePullOpenedQuest") end
     end
-    local slash = ppApi("SlashCmdList", "BAYZUIQUEST")
+    local slash = ppSlash("BAYZUIQUEST")
     if type(slash) == "function" then
         local ok = pcall(slash, "progress")
         if ok then return true, Text.Get("prePullOpenedQuest") end
@@ -1582,7 +1589,7 @@ function ReadinessWindow.HasDungeonGuide()
     if type(dg) == "table" and (type(rawget(dg, "ShowMap")) == "function" or type(rawget(dg, "ToggleMap")) == "function") then
         return true
     end
-    return type(ppApi("SlashCmdList", "BAYZUIDUNGEONGUIDE")) == "function"
+    return type(ppSlash("BAYZUIDUNGEONGUIDE")) == "function"
 end
 
 function ReadinessWindow.OpenDungeonGuide()
@@ -1597,7 +1604,7 @@ function ReadinessWindow.OpenDungeonGuide()
             return true, Text.Get("prePullOpenedDungeonGuide")
         end
     end
-    local slash = ppApi("SlashCmdList", "BAYZUIDUNGEONGUIDE")
+    local slash = ppSlash("BAYZUIDUNGEONGUIDE")
     if type(slash) == "function" then
         local ok = pcall(slash, "")
         if ok then return true, Text.Get("prePullOpenedDungeonGuide") end
@@ -1884,7 +1891,6 @@ local function acquireSecureUseButton(index)
     local btn = CreateFrame("Button", "BayzUIUF_PrePullUse" .. index, UIParent, "SecureActionButtonTemplate")
     btn:Hide()
     btn:SetSize(48, 20)
-    btn:SetFrameStrata("DIALOG")
     if btn.RegisterForClicks then btn:RegisterForClicks("LeftButtonUp") end
     local bg = btn:CreateTexture(nil, "BACKGROUND")
     bg:SetAllPoints(btn)
@@ -1907,6 +1913,7 @@ local function dropSecureUseButton(btn)
     if type(unregDriver) == "function" then pcall(unregDriver, btn, "visibility") end
     btn:Hide()
     btn:ClearAllPoints()
+    btn:SetParent(UIParent)
 end
 
 local function watchSecureUseButtons()
@@ -1947,8 +1954,10 @@ syncSecureButtons = function()
                 btn:SetAttribute("type", "item")
                 btn:SetAttribute("item", "item:" .. tostring(entry.data.itemID))
                 btn:ClearAllPoints()
+                -- a child of its row, so a window opened over this one covers it too
+                btn:SetParent(entry.row.frame)
                 btn:SetPoint("RIGHT", entry.row.frame, "RIGHT", -4, 0)
-                btn:SetFrameLevel(prePullPanel:GetFrameLevel() + 10)
+                btn:SetFrameLevel(entry.row.frame:GetFrameLevel() + 2)
                 if btn.label then btn.label:SetText(Text.Get("prePullUse")) end
                 if type(regDriver) == "function" then pcall(regDriver, btn, "visibility", "[combat] hide; show") end
                 btn:Show()
